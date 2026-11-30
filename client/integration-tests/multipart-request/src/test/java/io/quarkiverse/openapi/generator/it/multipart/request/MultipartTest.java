@@ -32,7 +32,7 @@ import io.quarkus.test.junit.QuarkusTest;
 
 @QuarkusTest
 @QuarkusTestResource(WiremockMultipart.class)
-public class MultipartRestEasyReactiveTest {
+public class MultipartTest {
 
     WireMockServer multipartServer;
 
