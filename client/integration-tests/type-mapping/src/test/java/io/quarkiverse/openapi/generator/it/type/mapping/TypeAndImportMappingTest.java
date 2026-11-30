@@ -24,7 +24,7 @@ import io.quarkus.test.junit.QuarkusTest;
 
 @QuarkusTest
 @QuarkusTestResource(WiremockTypeAndImportMapping.class)
-public class TypeAndImportMappingRestEasyReactiveTest {
+public class TypeAndImportMappingTest {
 
     WireMockServer typeMappingServer;
 
