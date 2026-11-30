@@ -171,8 +171,7 @@ public abstract class OpenApiGeneratorCodeGenBase implements CodeGenProvider {
                             openApiPath,
                             getSanitizedFileName(openApiPath),
                             outDir,
-                            templateDir,
-                            true);
+                            templateDir);
 
                     generate(options);
                 }

@@ -107,8 +107,7 @@ class OpenAPIToolsServerCodegenSkipIfUnchangedTest {
                 spec,
                 StringUtil.replaceNonAlphanumericByUnderscores(spec.getFileName().toString()),
                 outDir,
-                null,
-                false);
+                null);
     }
 
     private static QuarkusJavaServerCodegenConfigurator minimalConfigurator(Path spec, Path outDir) {

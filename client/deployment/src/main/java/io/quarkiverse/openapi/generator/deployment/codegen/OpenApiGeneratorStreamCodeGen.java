@@ -103,8 +103,7 @@ public class OpenApiGeneratorStreamCodeGen extends OpenApiGeneratorCodeGenBase {
                             openApiFilePath,
                             getSanitizedFileName(openApiFilePath),
                             outDir,
-                            context.workDir().resolve("classes").resolve("templates"),
-                            true);
+                            context.workDir().resolve("classes").resolve("templates"));
 
                     this.generate(options);
                     generated = true;

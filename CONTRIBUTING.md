@@ -15,8 +15,7 @@ Don't forget to include tests in your pull requests. Also don't forget the docum
 
 ### Quarkus REST Client
 
-This extension only supports the Quarkus REST Client (`quarkus-rest-client-jackson`, formerly REST Client Reactive).
-RESTEasy Classic is no longer supported, so there are no implementation-specific Maven profiles: run the tests with
+This extension uses the Quarkus REST Client (`quarkus-rest-client-jackson`). To run the tests:
 
 ```shell
 mvn verify
