@@ -34,8 +34,6 @@
                     <showErrors>true</showErrors>
                     <properties>
                         <tested.version>${tested.version}</tested.version>
-                        <!-- pass-through from outer -P… ; fallback provided below -->
-                        <consume.profile>${consume.profile}</consume.profile>
                     </properties>
                     <goals>
                         <goal>clean</goal>

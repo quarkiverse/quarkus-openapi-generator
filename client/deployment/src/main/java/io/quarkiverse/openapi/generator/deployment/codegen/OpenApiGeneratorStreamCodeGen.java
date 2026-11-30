@@ -65,9 +65,6 @@ public class OpenApiGeneratorStreamCodeGen extends OpenApiGeneratorCodeGenBase {
 
         boolean generated = false;
 
-        boolean isRestEasyReactive = isRestEasyReactive(context);
-        warnIfRestEasyClassic(isRestEasyReactive);
-
         for (final OpenApiSpecInputProvider provider : this.providers) {
             for (SpecInputModel inputModel : provider.read(context)) {
                 LOGGER.debug("Processing OpenAPI spec input model {}", inputModel);
@@ -107,7 +104,7 @@ public class OpenApiGeneratorStreamCodeGen extends OpenApiGeneratorCodeGenBase {
                             getSanitizedFileName(openApiFilePath),
                             outDir,
                             context.workDir().resolve("classes").resolve("templates"),
-                            isRestEasyReactive);
+                            true);
 
                     this.generate(options);
                     generated = true;

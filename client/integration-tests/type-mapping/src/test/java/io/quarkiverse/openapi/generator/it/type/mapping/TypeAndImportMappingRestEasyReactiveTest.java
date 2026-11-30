@@ -13,7 +13,6 @@ import jakarta.ws.rs.core.MediaType;
 
 import org.acme.openapi.typemapping.api.TypeMappingApi;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
@@ -25,7 +24,6 @@ import io.quarkus.test.junit.QuarkusTest;
 
 @QuarkusTest
 @QuarkusTestResource(WiremockTypeAndImportMapping.class)
-@Tag("resteasy-reactive")
 public class TypeAndImportMappingRestEasyReactiveTest {
 
     WireMockServer typeMappingServer;

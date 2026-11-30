@@ -157,7 +157,7 @@ class QuarkusJavaClientCodegenTest {
 
     private OpenApiClientGeneratorWrapper createGeneratorWrapper(String specFileName) throws URISyntaxException {
         final Path openApiSpec = getOpenApiSpecPath(specFileName);
-        return new OpenApiClassicClientGeneratorWrapper(openApiSpec, getOpenApiTargetPath(openApiSpec), false, true);
+        return new OpenApiClientGeneratorWrapper(openApiSpec, getOpenApiTargetPath(openApiSpec), false, true);
     }
 
     private Path getOpenApiSpecPath(String specFileName) throws URISyntaxException {
