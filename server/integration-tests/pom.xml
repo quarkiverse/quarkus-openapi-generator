@@ -15,7 +15,6 @@
 
   <modules>
     <module>reactive</module>
-    <module>resteasy</module>
     <module>codestarts</module>
     <module>builders</module>
     <module>openapitools</module>
