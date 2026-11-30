@@ -36,6 +36,16 @@ The generated server stubs run on Quarkus REST. Add `quarkus-rest` and `quarkus-
 </dependency>
 ----
 
+The Apicurio generator adds Jakarta Bean Validation annotations to the generated code, so also add `quarkus-hibernate-validator` when you use it:
+
+[source,xml]
+----
+<dependency>
+    <groupId>io.quarkus</groupId>
+    <artifactId>quarkus-hibernate-validator</artifactId>
+</dependency>
+----
+
 [[apicurio-vs-openapitools]]
 == Apicurio vs OpenAPITools
 
