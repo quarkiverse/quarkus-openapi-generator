@@ -61,6 +61,10 @@
     <module>name-mapping</module>
     <module>x-multi-segment</module>
     <module>path-encoding</module>
+    <module>multipart-client-form</module>
+    <module>mutiny-return-rest-response</module>
+    <module>return-rest-response</module>
+    <module>reuse-enums</module>
   </modules>
   <dependencyManagement>
     <dependencies>
@@ -82,86 +86,15 @@
       </dependency>
     </dependencies>
   </dependencyManagement>
-  <profiles>
-    <profile>
-      <id>resteasy-classic</id>
-      <properties>
-        <!-- required to pass to the invoker in the `gav` module -->
-        <consume.profile>resteasy-classic</consume.profile>
-      </properties>
-      <activation>
-        <activeByDefault>true</activeByDefault>
-      </activation>
-      <dependencies>
-        <dependency>
-          <groupId>io.quarkus</groupId>
-          <artifactId>quarkus-resteasy-client-jackson</artifactId>
-        </dependency>
-        <dependency>
-          <groupId>org.jboss.resteasy</groupId>
-          <artifactId>resteasy-multipart-provider</artifactId>
-        </dependency>
-      </dependencies>
-      <build>
-        <plugins>
-          <plugin>
-            <artifactId>maven-compiler-plugin</artifactId>
-            <configuration>
-              <testExcludes>
-                <testExclude>**/*ReactiveTest.java</testExclude>
-              </testExcludes>
-            </configuration>
-          </plugin>
-          <plugin>
-            <artifactId>maven-surefire-plugin</artifactId>
-            <configuration>
-              <excludedGroups>resteasy-reactive</excludedGroups>
-            </configuration>
-          </plugin>
-        </plugins>
-      </build>
-    </profile>
-    <profile>
-      <id>resteasy-reactive</id>
-      <modules>
-        <module>multipart-client-form</module>
-        <module>mutiny-return-rest-response</module>
-        <module>return-rest-response</module>
-          <module>reuse-enums</module>
-    </modules>
-      <properties>
-        <!-- required to pass to the invoker in the `gav` module -->
-        <consume.profile>resteasy-reactive</consume.profile>
-      </properties>
-      <dependencies>
-        <dependency>
-          <groupId>io.quarkus</groupId>
-          <artifactId>quarkus-rest-client-jackson</artifactId>
-          <version>${quarkus.version}</version>
-        </dependency>
-        <dependency>
-          <groupId>jakarta.validation</groupId>
-          <artifactId>jakarta.validation-api</artifactId>
-        </dependency>
-      </dependencies>
-      <build>
-        <plugins>
-          <plugin>
-            <artifactId>maven-compiler-plugin</artifactId>
-            <configuration>
-              <testExcludes>
-                <testExclude>**/*ClassicTest.java</testExclude>
-              </testExcludes>
-            </configuration>
-          </plugin>
-          <plugin>
-            <artifactId>maven-surefire-plugin</artifactId>
-            <configuration>
-              <excludedGroups>resteasy-classic</excludedGroups>
-            </configuration>
-          </plugin>
-        </plugins>
-      </build>
-    </profile>
-  </profiles>
+  <dependencies>
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-rest-client-jackson</artifactId>
+      <version>${quarkus.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>jakarta.validation</groupId>
+      <artifactId>jakarta.validation-api</artifactId>
+    </dependency>
+  </dependencies>
 </project>

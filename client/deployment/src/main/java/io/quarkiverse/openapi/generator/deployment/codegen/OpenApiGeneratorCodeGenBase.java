@@ -45,9 +45,7 @@ import io.quarkiverse.openapi.generator.common.SkipGenerationSupport;
 import io.quarkiverse.openapi.generator.deployment.CodegenConfig;
 import io.quarkiverse.openapi.generator.deployment.CodegenConfig.ConfigName;
 import io.quarkiverse.openapi.generator.deployment.circuitbreaker.CircuitBreakerConfigurationParser;
-import io.quarkiverse.openapi.generator.deployment.wrapper.OpenApiClassicClientGeneratorWrapper;
 import io.quarkiverse.openapi.generator.deployment.wrapper.OpenApiClientGeneratorWrapper;
-import io.quarkiverse.openapi.generator.deployment.wrapper.OpenApiReactiveClientGeneratorWrapper;
 import io.quarkus.bootstrap.prebuild.CodeGenException;
 import io.quarkus.builder.Version;
 import io.quarkus.deployment.Capability;
@@ -78,11 +76,6 @@ public abstract class OpenApiGeneratorCodeGenBase implements CodeGenProvider {
     private static final String REST_CLIENT_REACTIVE_JACKSON_BEFORE_QUARKUS_3_4_1 = "io.quarkus.rest.client.reactive.jackson";
 
     private static final Logger LOGGER = LoggerFactory.getLogger(OpenApiGeneratorCodeGenBase.class);
-
-    protected static final String RESTEASY_CLASSIC_DEPRECATION_WARNING = "RESTEasy Classic support in quarkus-openapi-generator is deprecated "
-            + "and will be removed in a future release. Migrate to quarkus-rest-client-reactive-jackson (Quarkus REST / REST Client Reactive). "
-            + "See the migration guide: https://quarkus.io/guides/rest-migration/ and "
-            + "https://github.com/quarkiverse/quarkus-openapi-generator/issues/1782 for details.";
 
     /**
      * The input base directory from
@@ -123,18 +116,6 @@ public abstract class OpenApiGeneratorCodeGenBase implements CodeGenProvider {
         return sourceDir.endsWith(Path.of("src", "test", this.inputDirectory()));
     }
 
-    protected boolean isRestEasyReactive(CodeGenContext context) {
-        return context.applicationModel().getExtensionCapabilities().stream()
-                .flatMap(extensionCapability -> extensionCapability.getProvidesCapabilities().stream())
-                .anyMatch(Capability.REST_CLIENT_REACTIVE::equals);
-    }
-
-    protected void warnIfRestEasyClassic(boolean isRestEasyReactive) {
-        if (!isRestEasyReactive) {
-            LOGGER.warn(RESTEASY_CLASSIC_DEPRECATION_WARNING);
-        }
-    }
-
     @Override
     public boolean trigger(CodeGenContext context) throws CodeGenException {
         final Path outDir = context.outDir();
@@ -149,19 +130,14 @@ public abstract class OpenApiGeneratorCodeGenBase implements CodeGenProvider {
                 .orElse(List.of());
 
         if (Files.isDirectory(openApiDir)) {
-            final boolean isRestEasyReactive = isRestEasyReactive(context);
-            warnIfRestEasyClassic(isRestEasyReactive);
             boolean isHibernateValidatorPresent = isHibernateValidatorPresent(context);
 
-            if (!isProvidedJacksonDependency(context)) {
-                if (isRestEasyReactive) {
-                    if (!isJacksonReactiveClientPresent(context)) {
-                        throw new CodeGenException(
-                                "You need to add io.quarkus:quarkus-rest-client-reactive-jackson to your dependencies.");
-                    }
-                } else if (!isJacksonClassicClientPresent(context)) {
-                    throw new CodeGenException("You need to add io.quarkus:quarkus-rest-client-jackson to your dependencies.");
-                }
+            if (!isProvidedJacksonDependency(context) && !isJacksonReactiveClientPresent(context)) {
+                throw new CodeGenException(
+                        "You need to add io.quarkus:quarkus-rest-client-jackson to your dependencies. "
+                                + "quarkus-openapi-generator only supports Quarkus REST Client (REST Client Reactive); "
+                                + "RESTEasy Classic is no longer supported. "
+                                + "See https://quarkus.io/guides/rest-migration/ for migration details.");
             }
 
             try (Stream<Path> openApiFilesPaths = Files.walk(openApiDir)) {
@@ -195,8 +171,7 @@ public abstract class OpenApiGeneratorCodeGenBase implements CodeGenProvider {
                             openApiPath,
                             getSanitizedFileName(openApiPath),
                             outDir,
-                            templateDir,
-                            isRestEasyReactive);
+                            templateDir);
 
                     generate(options);
                 }
@@ -212,10 +187,6 @@ public abstract class OpenApiGeneratorCodeGenBase implements CodeGenProvider {
 
     private static boolean isJacksonReactiveClientPresent(CodeGenContext context) {
         return isExtensionCapabilityPresent(context, determineRestClientReactiveJacksonCapabilityId());
-    }
-
-    private static boolean isJacksonClassicClientPresent(CodeGenContext context) {
-        return isExtensionCapabilityPresent(context, Capability.RESTEASY_JSON_JACKSON_CLIENT);
     }
 
     protected static boolean isHibernateValidatorPresent(CodeGenContext context) {
@@ -279,7 +250,6 @@ public abstract class OpenApiGeneratorCodeGenBase implements CodeGenProvider {
         Config config = options.config();
         Path openApiFilePath = options.openApiFilePath();
         Path outDir = options.outDir();
-        boolean isRestEasyReactive = options.isRestEasyReactive();
 
         final String basePackage = getBasePackage(config, openApiFilePath);
         final Boolean verbose = config.getOptionalValue(getGlobalConfigName(CodegenConfig.ConfigName.VERBOSE), Boolean.class)
@@ -288,7 +258,7 @@ public abstract class OpenApiGeneratorCodeGenBase implements CodeGenProvider {
         GlobalSettings.setProperty(OpenApiClientGeneratorWrapper.DEFAULT_SECURITY_SCHEME,
                 config.getOptionalValue(getGlobalConfigName(DEFAULT_SECURITY_SCHEME), String.class).orElse(""));
 
-        final OpenApiClientGeneratorWrapper generator = createGeneratorWrapper(openApiFilePath, outDir, isRestEasyReactive,
+        final OpenApiClientGeneratorWrapper generator = new OpenApiClientGeneratorWrapper(openApiFilePath.normalize(), outDir,
                 verbose, validateSpec);
 
         generator.withTemplateDir(options.templateDir());
@@ -455,23 +425,6 @@ public abstract class OpenApiGeneratorCodeGenBase implements CodeGenProvider {
                 .ifPresent(generator::withNameMappings);
 
         generator.generate(basePackage);
-    }
-
-    private static OpenApiClientGeneratorWrapper createGeneratorWrapper(Path openApiFilePath, Path outDir,
-            boolean isRestEasyReactive, Boolean verbose, Boolean validateSpec) {
-        if (isRestEasyReactive) {
-            return new OpenApiReactiveClientGeneratorWrapper(
-                    openApiFilePath.normalize(),
-                    outDir,
-                    verbose,
-                    validateSpec);
-        } else {
-            return new OpenApiClassicClientGeneratorWrapper(
-                    openApiFilePath.normalize(),
-                    outDir,
-                    verbose,
-                    validateSpec);
-        }
     }
 
     private String getBasePackage(final Config config, final Path openApiFilePath) {

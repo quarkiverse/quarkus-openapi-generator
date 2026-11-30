@@ -60,8 +60,7 @@ public class OpenAPIToolsServerCodegen implements CodeGenProvider {
                     openAPIFile.toPath(),
                     StringUtil.replaceNonAlphanumericByUnderscores(openAPIFile.getName()),
                     outputDir.toAbsolutePath(),
-                    null,
-                    spec.reactive());
+                    null);
 
             generate(configurator, options);
         }

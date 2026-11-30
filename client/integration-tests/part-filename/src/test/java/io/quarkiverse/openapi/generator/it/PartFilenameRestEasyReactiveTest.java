@@ -10,12 +10,10 @@ import jakarta.ws.rs.core.MediaType;
 
 import org.jboss.resteasy.reactive.PartFilename;
 import org.jboss.resteasy.reactive.PartType;
-import org.junit.jupiter.api.Tag;
 
 import io.quarkus.test.junit.QuarkusTest;
 
 @QuarkusTest
-@Tag("resteasy-reactive")
 class PartFilenameRestEasyReactiveTest extends BasePartFilenameTest {
 
     @Override

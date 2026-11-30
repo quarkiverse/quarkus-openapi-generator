@@ -34,7 +34,7 @@ import org.openapitools.codegen.config.GlobalSettings;
  * @see <a href="https://openapi-generator.tech/docs/generators/java">OpenAPI
  *      Generator Client for Java</a>
  */
-public abstract class OpenApiClientGeneratorWrapper {
+public class OpenApiClientGeneratorWrapper {
 
     public static final String VERBOSE = "verbose";
     /**
@@ -57,9 +57,8 @@ public abstract class OpenApiClientGeneratorWrapper {
     private String apiPackage = "";
     private String modelPackage = "";
 
-    OpenApiClientGeneratorWrapper(final QuarkusCodegenConfigurator configurator, final Path specFilePath,
-            final Path outputDir,
-            final boolean verbose, final boolean validateSpec) {
+    public OpenApiClientGeneratorWrapper(final Path specFilePath, final Path outputDir, final boolean verbose,
+            final boolean validateSpec) {
 
         // do not generate docs nor tests
         GlobalSettings.setProperty(CodegenConstants.API_DOCS, FALSE.toString());
@@ -74,7 +73,7 @@ public abstract class OpenApiClientGeneratorWrapper {
         GlobalSettings.setProperty(VERBOSE, String.valueOf(verbose));
         GlobalSettings.setProperty(ONCE_LOGGER, verbose ? FALSE.toString() : TRUE.toString());
 
-        this.configurator = configurator;
+        this.configurator = new QuarkusCodegenConfigurator();
         // toUri() for the input first to ensure consistent path names which became an
         // issue with the 3.1.0 spec-parser
         this.configurator.setInputSpec(specFilePath.toUri().toString());

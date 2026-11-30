@@ -411,32 +411,8 @@ public class OpenApiClientGeneratorWrapperTest {
     }
 
     @Test
-    void verifyMultipartFormAnnotationIsGeneratedForParameter() throws URISyntaxException, FileNotFoundException {
-        List<File> generatedFiles = createGeneratorWrapper("multipart-openapi.yml").withSkipFormModelConfig("false")
-                .generate("org.acme");
-        assertThat(generatedFiles).isNotEmpty();
-
-        Optional<File> file = generatedFiles.stream().filter(f -> f.getName().endsWith("UserProfileDataApi.java")).findAny();
-        assertThat(file).isPresent();
-
-        CompilationUnit compilationUnit = StaticJavaParser.parse(file.orElseThrow());
-        List<MethodDeclaration> methodDeclarations = compilationUnit.findAll(MethodDeclaration.class);
-        assertThat(methodDeclarations).isNotEmpty();
-
-        Optional<MethodDeclaration> multipartPostMethod = methodDeclarations.stream()
-                .filter(m -> m.getNameAsString().equals("postUserProfileData")).findAny();
-        assertThat(multipartPostMethod).isPresent();
-
-        List<Parameter> parameters = multipartPostMethod.orElseThrow().getParameters();
-        assertThat(parameters).hasSize(1);
-
-        Parameter param = parameters.get(0);
-        assertThat(param.getAnnotationByName("MultipartForm")).isPresent();
-    }
-
-    @Test
     void verifyReactiveMultipartFormStillUsesBeanParamByDefault() throws URISyntaxException, FileNotFoundException {
-        List<File> generatedFiles = createGeneratorWrapperReactive("multipart-openapi.yml").withSkipFormModelConfig("false")
+        List<File> generatedFiles = createGeneratorWrapper("multipart-openapi.yml").withSkipFormModelConfig("false")
                 .generate("org.acme");
         assertThat(generatedFiles).isNotEmpty();
 
@@ -464,7 +440,7 @@ public class OpenApiClientGeneratorWrapperTest {
 
     @Test
     void verifyReactiveMultipartFormCanUseClientMultipartForm() throws URISyntaxException, FileNotFoundException {
-        List<File> generatedFiles = createGeneratorWrapperReactive("multipart-openapi.yml")
+        List<File> generatedFiles = createGeneratorWrapper("multipart-openapi.yml")
                 .withSkipFormModelConfig("false")
                 .withResteasyReactiveClientForm(true)
                 .generate("org.acme");
@@ -851,7 +827,7 @@ public class OpenApiClientGeneratorWrapperTest {
 
     @Test
     void verifyDynamicUrlAnnotation() throws Exception {
-        List<File> generatedFiles = createGeneratorWrapperReactive("petstore-openapi.json")
+        List<File> generatedFiles = createGeneratorWrapper("petstore-openapi.json")
                 .withUseDynamicUrl(true)
                 .generate("org.dynamic.url")
                 .stream()
@@ -904,7 +880,7 @@ public class OpenApiClientGeneratorWrapperTest {
 
     @Test
     void verifyAllowAdditionalPropertiesIfNotPresent() throws Exception {
-        List<File> generatedFiles = createGeneratorWrapperReactive("issue-1185.json")
+        List<File> generatedFiles = createGeneratorWrapper("issue-1185.json")
                 .generate("org.issue1185")
                 .stream()
                 .filter(file -> file.getPath().endsWith("PictureDescriptionLocal.java")).toList();
@@ -1210,14 +1186,9 @@ public class OpenApiClientGeneratorWrapperTest {
         return generatorWrapper.generate("org.openapitools.client");
     }
 
-    private OpenApiClientGeneratorWrapper createGeneratorWrapperReactive(String specFileName) throws URISyntaxException {
-        final Path openApiSpec = getOpenApiSpecPath(specFileName);
-        return new OpenApiReactiveClientGeneratorWrapper(openApiSpec, getOpenApiTargetPath(openApiSpec), false, true);
-    }
-
     private OpenApiClientGeneratorWrapper createGeneratorWrapper(String specFileName) throws URISyntaxException {
         final Path openApiSpec = getOpenApiSpecPath(specFileName);
-        return new OpenApiClassicClientGeneratorWrapper(openApiSpec, getOpenApiTargetPath(openApiSpec), false, true);
+        return new OpenApiClientGeneratorWrapper(openApiSpec, getOpenApiTargetPath(openApiSpec), false, true);
     }
 
     private Path getOpenApiSpecPath(String specFileName) throws URISyntaxException {

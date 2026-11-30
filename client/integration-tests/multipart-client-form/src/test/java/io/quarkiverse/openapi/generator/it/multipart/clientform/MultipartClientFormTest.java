@@ -22,7 +22,6 @@ import org.acme.openapi.multipart.clientform.api.MultipartApi;
 import org.acme.openapi.multipart.clientform.model.Metadata;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.jboss.resteasy.reactive.client.api.ClientMultipartForm;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -35,7 +34,6 @@ import io.quarkus.test.junit.QuarkusTest;
 
 @QuarkusTest
 @QuarkusTestResource(WiremockMultipartClientForm.class)
-@Tag("resteasy-reactive")
 public class MultipartClientFormTest {
 
     WireMockServer multipartServer;

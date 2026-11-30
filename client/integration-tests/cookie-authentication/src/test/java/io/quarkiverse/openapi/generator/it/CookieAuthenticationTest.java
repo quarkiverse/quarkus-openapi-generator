@@ -10,7 +10,6 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.core.Response;
 
 import org.eclipse.microprofile.rest.client.inject.RestClient;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openapi.quarkus.cookie_authentication_json.api.TestApi;
 
@@ -21,7 +20,6 @@ import io.quarkus.test.junit.QuarkusTest;
 
 @QuarkusTest
 @QuarkusTestResource(WiremockCookieAuthentication.class)
-@Tag("resteasy-reactive")
 class CookieAuthenticationTest {
     // Injected by Quarkus test resource
     WireMockServer wireMockServer;

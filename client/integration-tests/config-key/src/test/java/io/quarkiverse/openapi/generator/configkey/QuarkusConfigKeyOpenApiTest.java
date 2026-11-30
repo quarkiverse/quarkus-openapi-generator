@@ -6,7 +6,6 @@ import jakarta.inject.Inject;
 
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openapi.quarkus.empty_config_key_yaml.api.DefaultApi;
 
@@ -16,7 +15,6 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.smallrye.mutiny.Uni;
 
 @QuarkusTest
-@Tag("resteasy-reactive")
 class QuarkusConfigKeyOpenApiTest {
 
     @RestClient

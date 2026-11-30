@@ -58,8 +58,7 @@ class OpenApiGeneratorCodeGenSkipIfUnchangedTest {
                 spec,
                 getSanitizedFileName(spec),
                 outDir,
-                tempDir.resolve("templates"),
-                false);
+                tempDir.resolve("templates"));
 
         codegen.generate(options);
         codegen.generate(options);
@@ -85,8 +84,7 @@ class OpenApiGeneratorCodeGenSkipIfUnchangedTest {
                 spec,
                 getSanitizedFileName(spec),
                 outDir,
-                tempDir.resolve("templates"),
-                false);
+                tempDir.resolve("templates"));
 
         codegen.generate(options);
         codegen.generate(options);
@@ -112,8 +110,7 @@ class OpenApiGeneratorCodeGenSkipIfUnchangedTest {
                 spec,
                 getSanitizedFileName(spec),
                 outDir,
-                tempDir.resolve("templates"),
-                false);
+                tempDir.resolve("templates"));
         codegen.generate(options);
 
         // Change the spec, to trigger a new generation
@@ -145,8 +142,7 @@ class OpenApiGeneratorCodeGenSkipIfUnchangedTest {
                 spec,
                 getSanitizedFileName(spec),
                 outDir,
-                tempDir.resolve("templates"),
-                false);
+                tempDir.resolve("templates"));
 
         codegen.generate(firstOptions);
 
@@ -162,8 +158,7 @@ class OpenApiGeneratorCodeGenSkipIfUnchangedTest {
                 spec,
                 getSanitizedFileName(spec),
                 outDir,
-                tempDir.resolve("templates"),
-                false);
+                tempDir.resolve("templates"));
 
         codegen.generate(secondOptions);
 

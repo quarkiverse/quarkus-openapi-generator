@@ -19,7 +19,6 @@ public class SkipGenerationSupport {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
 
             updateDigestWithFile(digest, options.openApiFilePath());
-            updateDigestWithString(digest, "reactive=" + options.isRestEasyReactive());
             updateDigestWithString(digest, "generator=" + options.generatorClass());
             updateDigestWithString(digest, "quarkusVersion=" + Version.getVersion());
 

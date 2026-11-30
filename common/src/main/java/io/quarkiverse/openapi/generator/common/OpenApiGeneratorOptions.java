@@ -11,6 +11,5 @@ public record OpenApiGeneratorOptions(
         Path openApiFilePath,
         String sanitizedFileName,
         Path outDir,
-        Path templateDir,
-        boolean isRestEasyReactive) {
+        Path templateDir) {
 }

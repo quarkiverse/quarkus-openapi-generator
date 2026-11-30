@@ -13,29 +13,13 @@ what you would expect to see. Don't forget to indicate your Quarkus, Java, Maven
 
 Don't forget to include tests in your pull requests. Also don't forget the documentation (reference documentation, javadoc...).
 
-### RESTEasy Reactive and RESTEasy Classic
+### Running the tests
 
-This extension supports RESTEasy Reactive and RESTEasy Classic. We have one profile for each implementation. By default, tests are run with RESTEasy Classic.
-
-#### Using the RESTEasy Reactive profile
-
-To run the tests using RESTEasy Reactive, use the `resteasy-reactive` [profile](https://github.com/quarkiverse/quarkus-openapi-generator/blob/32d9bd753724065d7217defb3085a734fea40bc8/integration-tests/pom.xml#L79), like the following:
+To run the tests:
 
 ```shell
-mvn verify -Presteasy-reactive
+mvn verify
 ```
-
-#### Using the RESTEasy Classic profile
-
-To run the tests using RESTEasy Classic, use the `resteasy-classic` [profile](https://github.com/quarkiverse/quarkus-openapi-generator/blob/32d9bd753724065d7217defb3085a734fea40bc8/integration-tests/pom.xml#L49), like the following:
-
-```shell
-mvn verify -Presteasy-classic
-```
-
-#### Specific tests for each implementation
-
-Most of the tests are the same for both RESTEasy implementations, but a few of them require different code, like the `multipart-request` [integration test](https://github.com/quarkiverse/quarkus-openapi-generator/tree/main/integration-tests/multipart-request). For these cases, we have one test for each implementation, using the `org.junit.jupiter.api.Tag` annotation to specify the profile for each of them.
 
 ### Code Style
 
