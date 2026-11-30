@@ -13,9 +13,9 @@ what you would expect to see. Don't forget to indicate your Quarkus, Java, Maven
 
 Don't forget to include tests in your pull requests. Also don't forget the documentation (reference documentation, javadoc...).
 
-### Quarkus REST Client
+### Running the tests
 
-This extension uses the Quarkus REST Client (`quarkus-rest-client-jackson`). To run the tests:
+To run the tests:
 
 ```shell
 mvn verify
