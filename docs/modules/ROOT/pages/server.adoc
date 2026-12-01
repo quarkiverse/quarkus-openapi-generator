@@ -32,7 +32,7 @@ The generated server stubs run on Quarkus REST. Add `quarkus-rest-jackson` to yo
 </dependency>
 ----
 
-The Apicurio generator adds Jakarta Bean Validation annotations to the generated code, so also add `quarkus-hibernate-validator` when you use it:
+The Apicurio generator always adds Jakarta Bean Validation annotations to the generated code, and the OpenAPITools generator does so when `quarkus.openapi.generator.server.use-bean-validation` is enabled. Add `quarkus-hibernate-validator` in either case:
 
 [source,xml]
 ----
