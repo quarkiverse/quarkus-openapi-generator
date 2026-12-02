@@ -124,7 +124,7 @@ public class OpenAPIToolsServerCodegen implements CodeGenProvider {
         if (!hibernateValidatorCapabilityIsPresent) {
             throw new IllegalStateException(
                     "The extension io.quarkus:quarkus-hibernate-validator is required when the property "
-                            + "quarkus.openapi.generator.server.bean-validation is set to true.");
+                            + "quarkus.openapi.generator.server.use-bean-validation is set to true.");
         }
 
         return true;

@@ -8,21 +8,17 @@
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
-    <artifactId>quarkus-openapi-generator-server-integration-tests-resteasy</artifactId>
-    <name>Quarkus - OpenAPI Generator - Server - Integration Tests - Resteasy</name>
+    <artifactId>quarkus-openapi-generator-server-integration-tests-rest</artifactId>
+    <name>Quarkus - OpenAPI Generator - Server - Integration Tests - REST</name>
 
     <dependencies>
         <dependency>
             <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-undertow</artifactId>
+            <artifactId>quarkus-hibernate-validator</artifactId>
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-resteasy</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-resteasy-jackson</artifactId>
+            <artifactId>quarkus-rest-jackson</artifactId>
         </dependency>
         <dependency>
             <groupId>io.quarkiverse.openapi.generator</groupId>

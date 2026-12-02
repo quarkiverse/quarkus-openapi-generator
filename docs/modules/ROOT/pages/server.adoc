@@ -19,6 +19,29 @@ This extension is for REST code generation for server side only.
 
 include::includes/want-to-contribute.adoc[]
 
+[[rest-stack]]
+== REST Stack
+
+The generated server stubs run on Quarkus REST. Add `quarkus-rest-jackson` to your project:
+
+[source,xml]
+----
+<dependency>
+    <groupId>io.quarkus</groupId>
+    <artifactId>quarkus-rest-jackson</artifactId>
+</dependency>
+----
+
+The Apicurio generator always adds Jakarta Bean Validation annotations to the generated code, and the OpenAPITools generator does so when `quarkus.openapi.generator.server.use-bean-validation` is enabled. Add `quarkus-hibernate-validator` in either case:
+
+[source,xml]
+----
+<dependency>
+    <groupId>io.quarkus</groupId>
+    <artifactId>quarkus-hibernate-validator</artifactId>
+</dependency>
+----
+
 [[apicurio-vs-openapitools]]
 == Apicurio vs OpenAPITools
 

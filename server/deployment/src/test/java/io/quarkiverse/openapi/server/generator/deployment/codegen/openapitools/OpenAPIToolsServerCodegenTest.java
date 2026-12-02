@@ -293,6 +293,32 @@ class OpenAPIToolsServerCodegenTest {
         }
     }
 
+    @Test
+    @DisplayName("Should generate multipart resources with Quarkus REST annotations")
+    void should_generate_multipart_with_quarkus_rest_annotations() throws IOException {
+        Path path = findOpenAPIPath("multipart.json");
+
+        OpenAPIToolsGenerator openAPIToolsGenerator = new OpenAPIToolsGenerator(
+                new QuarkusJavaServerCodegenConfigurator()
+                        .withInputBaseDir(path.toString())
+                        .withOutputDir(Files.createTempDirectory("").toString())
+                        .withBasePackage("org.multipart"));
+
+        List<File> files = openAPIToolsGenerator.generate();
+
+        List<File> resourceFiles = files.stream()
+                .filter(file -> file.toPath().endsWith(Paths.get("org", "multipart", "resources", file.getName())))
+                .toList();
+
+        assertThat(resourceFiles).isNotEmpty();
+        String content = Files.readString(resourceFiles.get(0).toPath());
+        assertThat(content)
+                .contains("@jakarta.ws.rs.BeanParam UploadFileMultipartForm multipartForm")
+                .contains("@org.jboss.resteasy.reactive.PartType(jakarta.ws.rs.core.MediaType.APPLICATION_OCTET_STREAM)")
+                .contains("@org.jboss.resteasy.reactive.PartType(jakarta.ws.rs.core.MediaType.TEXT_PLAIN)")
+                .doesNotContain("org.jboss.resteasy.annotations");
+    }
+
     private Path findOpenAPIPath(String specFileName) {
         URL url = this.getClass().getResource("/openapitools/" + specFileName);
         Objects.requireNonNull(url, "Could not find /openapi/" + specFileName);

@@ -9,5 +9,5 @@ metadata:
 language:
   base:
     dependencies:
-      - io.quarkus:quarkus-resteasy
+      - io.quarkus:quarkus-rest-jackson
       - io.quarkus:quarkus-smallrye-openapi
