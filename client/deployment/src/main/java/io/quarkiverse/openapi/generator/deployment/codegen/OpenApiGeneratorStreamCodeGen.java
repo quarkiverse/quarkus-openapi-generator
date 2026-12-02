@@ -49,8 +49,8 @@ public class OpenApiGeneratorStreamCodeGen extends OpenApiGeneratorCodeGenBase {
 
     // unused by this CodeGenProvider since we rely on the input coming from ServiceLoaders
     @Override
-    public String inputExtension() {
-        return ".yaml";
+    public String[] inputExtensions() {
+        return new String[] { ".yaml" };
     }
 
     // unused by this CodeGenProvider since we rely on the input coming from ServiceLoaders
@@ -158,7 +158,7 @@ public class OpenApiGeneratorStreamCodeGen extends OpenApiGeneratorCodeGenBase {
     }
 
     @Override
-    public boolean shouldRun(Path sourceDir, Config config) {
+    public boolean shouldRun(Path sourceDir, io.smallrye.config.Config config) {
         return !this.providers.isEmpty();
     }
 }

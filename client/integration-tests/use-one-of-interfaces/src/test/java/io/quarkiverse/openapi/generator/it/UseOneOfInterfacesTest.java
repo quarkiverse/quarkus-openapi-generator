@@ -9,10 +9,8 @@ import org.acme.one.of.interfaces.model.SomeThing;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import io.quarkus.test.junit.QuarkusTest;
+import tools.jackson.databind.ObjectMapper;
 
 @QuarkusTest
 class UseOneOfInterfacesTest {
@@ -34,7 +32,7 @@ class UseOneOfInterfacesTest {
     }
 
     @Test
-    void someThingSerializes() throws JsonProcessingException {
+    void someThingSerializes() {
         var thing = new SomeThing()
                 .some("hello");
 
@@ -44,7 +42,7 @@ class UseOneOfInterfacesTest {
     }
 
     @Test
-    void otherThingDeserializes() throws JsonProcessingException {
+    void otherThingDeserializes() {
         var thing = new OtherThing()
                 .other("world");
 
@@ -54,7 +52,7 @@ class UseOneOfInterfacesTest {
     }
 
     @Test
-    void holderWithOtherThingSerializes() throws JsonProcessingException {
+    void holderWithOtherThingSerializes() {
         var thing = new org.acme.one.of.interfaces.model.Holder()
                 .id(1L)
                 .thing(new OtherThing()
@@ -66,7 +64,7 @@ class UseOneOfInterfacesTest {
     }
 
     @Test
-    void holderWithSomeThingDeserializes() throws JsonProcessingException {
+    void holderWithSomeThingDeserializes() {
         var json = "{\"id\":1,\"thing\":{\"some\":\"hello\"}}";
 
         var holder = mapper.readValue(json, org.acme.one.of.interfaces.model.Holder.class);

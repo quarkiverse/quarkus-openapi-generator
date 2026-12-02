@@ -7,7 +7,6 @@ import java.io.File;
 import java.nio.file.Path;
 import java.util.List;
 
-import org.eclipse.microprofile.config.Config;
 import org.jboss.logging.Logger;
 
 import io.quarkiverse.openapi.generator.common.OpenApiGeneratorOptions;
@@ -19,6 +18,7 @@ import io.quarkus.bootstrap.prebuild.CodeGenException;
 import io.quarkus.deployment.Capability;
 import io.quarkus.deployment.CodeGenContext;
 import io.quarkus.deployment.CodeGenProvider;
+import io.smallrye.config.Config;
 import io.smallrye.config.common.utils.StringUtil;
 
 public class OpenAPIToolsServerCodegen implements CodeGenProvider {

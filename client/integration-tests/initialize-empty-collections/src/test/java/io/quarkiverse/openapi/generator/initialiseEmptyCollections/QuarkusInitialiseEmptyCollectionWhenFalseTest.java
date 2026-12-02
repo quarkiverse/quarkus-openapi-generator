@@ -7,10 +7,8 @@ import org.junit.jupiter.api.Test;
 import org.openapi.quarkus.quarkus_simple_openapi_null_collections_yaml.model.CloudEvent;
 import org.openapi.quarkus.quarkus_simple_openapi_null_collections_yaml.model.Link;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import io.quarkus.test.junit.QuarkusTest;
+import tools.jackson.databind.ObjectMapper;
 
 @QuarkusTest
 public class QuarkusInitialiseEmptyCollectionWhenFalseTest {
@@ -27,8 +25,7 @@ public class QuarkusInitialiseEmptyCollectionWhenFalseTest {
     }
 
     @Test
-    void when_initialize_empty_collections_is_false_then_jackson_should_map_collections_correctly()
-            throws JsonProcessingException {
+    void when_initialize_empty_collections_is_false_then_jackson_should_map_collections_correctly() {
         Assertions.assertThat(objectMapper.writeValueAsString(new Link()))
                 .isEqualTo("{}");
     }

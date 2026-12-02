@@ -12,10 +12,11 @@
     <name>Consume GAV (Quarkus test)</name>
 
     <properties>
-        <maven.compiler.release>17</maven.compiler.release>
-        <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
+        <maven.compiler.release>21</maven.compiler.release>
+        <quarkus.platform.group-id>io.quarkus</quarkus.platform.group-id>
         <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
-        <quarkus.platform.version>3.28.4</quarkus.platform.version>
+        <!-- @quarkus.version@ is filtered by the invoker, so the IT runs against the Quarkus version the extension is built with. -->
+        <quarkus.platform.version>@quarkus.version@</quarkus.platform.version>
 
         <!-- @project.version@ is filtered by the invoker when cloning this project
              (see client/integration-tests/gav/pom.xml). It must be a literal in the cloned POM: Quarkus's

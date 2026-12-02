@@ -8,11 +8,9 @@ import org.junit.jupiter.api.Test;
 import org.openapi.quarkus.with_additional_properties_as_attr_yaml.model.Priority;
 import org.openapi.quarkus.with_additional_properties_as_attr_yaml.model.PriorityValue;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import io.quarkus.test.junit.QuarkusTest;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @QuarkusTest
 public class QuarkusAdditionalPropertiesAsAttributeTrueTest {
@@ -27,8 +25,7 @@ public class QuarkusAdditionalPropertiesAsAttributeTrueTest {
     }
 
     @Test
-    void when_additional_properties_is_true_then_jackson_should_maps_the_additional_properties_correctly()
-            throws JsonProcessingException {
+    void when_additional_properties_is_true_then_jackson_should_maps_the_additional_properties_correctly() {
         // arrange
         Priority priority = new Priority();
         priority.setName("name");
@@ -63,7 +60,7 @@ public class QuarkusAdditionalPropertiesAsAttributeTrueTest {
     }
 
     @Test
-    void test_jackson_deserialization_solution() throws JsonProcessingException {
+    void test_jackson_deserialization_solution() {
         // assert
         String json = "{\"name\":\"name\",\"value\":{\"code\":1,\"text\":\"text\"}}";
 

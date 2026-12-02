@@ -93,7 +93,7 @@ public abstract class OpenApiGeneratorCodeGenBase implements CodeGenProvider {
     }
 
     @Override
-    public boolean shouldRun(Path sourceDir, Config config) {
+    public boolean shouldRun(Path sourceDir, io.smallrye.config.Config config) {
         // Only run for the main source directory to prevent multiple executions
         // when the project has multiple source roots (e.g. src/main and src/test),
         // which would otherwise generate duplicate classes when input-base-dir is set,
