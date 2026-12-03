@@ -44,11 +44,25 @@ You can learn more in [Quarkus OpenAPI Generator Documentation](http://docs.quar
 
 ## Version matrix
 
+Each major version of the extension targets a Quarkus major version:
+
+| Extension version | Quarkus version | Java | REST stack |
+|---|---|---|---|
+| 3.x | 4.x | 21+ | Quarkus REST only |
+| 2.x | 3.x | 17+ | Quarkus REST and RESTEasy Classic |
+
+The table below lists the Quarkus version each release was built against.
+
 <!-- VERSION-MATRIX:START -->
 The project keeps normal releases and `-lts` releases aligned with specific Quarkus streams.
 
 | Project version | Type | Quarkus version |
 |---|---|---|
+| 2.24.0 | Normal | 3.33.3.1 |
+| 2.23.0 | Normal | 3.33.2 |
+| 2.22.0 | Normal | 3.33.2 |
+| 2.21.0 | Normal | 3.33.2 |
+| 2.20.0 | Normal | 3.33.2 |
 | 2.19.0 | Normal | 3.33.2 |
 | 2.18.0 | Normal | 3.35.3 |
 | 2.17.0-lts | LTS | 3.33.1 |
