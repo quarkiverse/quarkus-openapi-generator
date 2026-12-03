@@ -34,7 +34,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
-import org.eclipse.microprofile.config.Config;
 import org.openapitools.codegen.config.GlobalSettings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,6 +48,7 @@ import io.quarkus.bootstrap.prebuild.CodeGenException;
 import io.quarkus.deployment.Capability;
 import io.quarkus.deployment.CodeGenContext;
 import io.quarkus.deployment.CodeGenProvider;
+import io.smallrye.config.Config;
 import io.smallrye.config.SmallRyeConfig;
 
 /**
@@ -86,7 +86,7 @@ public abstract class OpenApiGeneratorCodeGenBase implements CodeGenProvider {
     }
 
     @Override
-    public boolean shouldRun(Path sourceDir, io.smallrye.config.Config config) {
+    public boolean shouldRun(Path sourceDir, Config config) {
         // Only run for the main source directory to prevent multiple executions
         // when the project has multiple source roots (e.g. src/main and src/test),
         // which would otherwise generate duplicate classes when input-base-dir is set,
@@ -205,7 +205,7 @@ public abstract class OpenApiGeneratorCodeGenBase implements CodeGenProvider {
     }
 
     protected void generate(OpenApiGeneratorOptions options) {
-        Config config = options.config();
+        Config config = options.config().unwrap(SmallRyeConfig.class);
         Path openApiFilePath = options.openApiFilePath();
 
         boolean skipIfUnchanged = getValues(
@@ -232,7 +232,7 @@ public abstract class OpenApiGeneratorCodeGenBase implements CodeGenProvider {
     }
 
     protected void doGenerate(OpenApiGeneratorOptions options) {
-        Config config = options.config();
+        Config config = options.config().unwrap(SmallRyeConfig.class);
         Path openApiFilePath = options.openApiFilePath();
         Path outDir = options.outDir();
 

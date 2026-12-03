@@ -19,7 +19,6 @@ import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
-import org.eclipse.microprofile.config.Config;
 import org.eclipse.microprofile.config.spi.ConfigSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,6 +27,7 @@ import io.quarkiverse.openapi.generator.common.OpenApiGeneratorOptions;
 import io.quarkiverse.openapi.generator.deployment.CodegenConfig;
 import io.quarkus.bootstrap.prebuild.CodeGenException;
 import io.quarkus.deployment.CodeGenContext;
+import io.smallrye.config.Config;
 import io.smallrye.config.SmallRyeConfigBuilder;
 
 public class OpenApiGeneratorStreamCodeGen extends OpenApiGeneratorCodeGenBase {
@@ -158,7 +158,7 @@ public class OpenApiGeneratorStreamCodeGen extends OpenApiGeneratorCodeGenBase {
     }
 
     @Override
-    public boolean shouldRun(Path sourceDir, io.smallrye.config.Config config) {
+    public boolean shouldRun(Path sourceDir, Config config) {
         return !this.providers.isEmpty();
     }
 }
