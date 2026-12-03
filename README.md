@@ -58,6 +58,7 @@ The project keeps normal releases and `-lts` releases aligned with specific Quar
 
 | Project version | Type | Quarkus version |
 |---|---|---|
+| 2.25.0 | Normal | 3.33.3.1 |
 | 2.24.0 | Normal | 3.33.3.1 |
 | 2.23.0 | Normal | 3.33.2 |
 | 2.22.0 | Normal | 3.33.2 |
