@@ -4,10 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.file.Path;
 
-import org.eclipse.microprofile.config.Config;
 import org.junit.jupiter.api.Test;
 
 import io.quarkiverse.openapi.server.generator.deployment.codegen.apicurio.ApicurioOpenApiServerCodegen;
+import io.smallrye.config.Config;
 
 class ApicurioOpenApiServerCodegenShouldRunTest {
 

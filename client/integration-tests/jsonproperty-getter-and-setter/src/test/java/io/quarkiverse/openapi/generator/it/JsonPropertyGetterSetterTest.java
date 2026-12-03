@@ -11,22 +11,17 @@ import jakarta.json.JsonObjectBuilder;
 import org.acme.jsonproperty.gettersetter.model.Animal;
 import org.acme.jsonproperty.gettersetter.model.Mammal;
 import org.acme.jsonproperty.gettersetter.model.Primate;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import io.quarkus.test.junit.QuarkusTest;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 @QuarkusTest
 class JsonPropertyGetterSetterTest {
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
-
-    @BeforeAll
-    static void setup() {
-        OBJECT_MAPPER.findAndRegisterModules();
-    }
+    private static final ObjectMapper OBJECT_MAPPER = JsonMapper.builder().findAndAddModules().build();
 
     @Test
     void verifyGetterSetterWorksOnSnakeCasedFields() {

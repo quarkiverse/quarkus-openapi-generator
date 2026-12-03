@@ -17,15 +17,14 @@ import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.exc.ValueInstantiationException;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
 
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.QuarkusTestResourceLifecycleManager;
 import io.quarkus.test.junit.QuarkusTest;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.exc.ValueInstantiationException;
 
 @QuarkusTest
 @QuarkusTestResource(EnumUnexpectedTest.EchoMockServer.class)
@@ -59,8 +58,7 @@ class EnumUnexpectedTest {
     }
 
     @Test
-    void when_additional_enum_type_unexpected_member_is_true_should_parse_unknown_values_to_UNEXPECTED()
-            throws JsonProcessingException {
+    void when_additional_enum_type_unexpected_member_is_true_should_parse_unknown_values_to_UNEXPECTED() {
         org.openapi.quarkus.with_enum_unexpected_yaml.model.Echo actualEcho = objectMapper.readValue("{ \"msgType\": \"NOPE\"}",
                 org.openapi.quarkus.with_enum_unexpected_yaml.model.Echo.class);
         MatcherAssert.assertThat(actualEcho.getMsgType(),

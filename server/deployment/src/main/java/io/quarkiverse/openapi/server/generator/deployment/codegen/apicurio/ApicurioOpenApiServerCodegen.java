@@ -58,7 +58,7 @@ public class ApicurioOpenApiServerCodegen implements CodeGenProvider {
     }
 
     @Override
-    public boolean shouldRun(Path sourceDir, Config config) {
+    public boolean shouldRun(Path sourceDir, io.smallrye.config.Config config) {
 
         // Only run for the main source directory to prevent multiple executions
         // when the project has multiple source roots

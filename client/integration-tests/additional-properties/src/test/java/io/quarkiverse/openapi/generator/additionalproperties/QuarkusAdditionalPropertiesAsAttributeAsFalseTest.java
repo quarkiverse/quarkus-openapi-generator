@@ -11,11 +11,9 @@ import org.junit.jupiter.api.Test;
 import org.openapi.quarkus.no_additional_properties_as_attr_yaml.model.Priority;
 import org.openapi.quarkus.no_additional_properties_as_attr_yaml.model.PriorityValue;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.exc.MismatchedInputException;
-
 import io.quarkus.test.junit.QuarkusTest;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.exc.MismatchedInputException;
 
 @QuarkusTest
 class QuarkusAdditionalPropertiesAsAttributeAsFalseTest {
@@ -36,7 +34,7 @@ class QuarkusAdditionalPropertiesAsAttributeAsFalseTest {
     }
 
     @Test
-    void test_jackson_serialization_issue() throws JsonProcessingException {
+    void test_jackson_serialization_issue() {
         // arrange
         Priority priority = new Priority();
         priority.setName("name");

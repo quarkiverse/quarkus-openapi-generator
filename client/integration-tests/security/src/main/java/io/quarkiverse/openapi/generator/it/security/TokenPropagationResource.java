@@ -30,36 +30,36 @@ public class TokenPropagationResource {
     @POST
     @Path("service1")
     public Response service1() {
-        return defaultApi1.executeQuery1();
+        return Response.fromResponse(defaultApi1.executeQuery1()).build();
     }
 
     @POST
     @Path("service2")
     public Response service2() {
-        return defaultApi2.executeQuery2();
+        return Response.fromResponse(defaultApi2.executeQuery2()).build();
     }
 
     @POST
     @Path("service3")
     public Response service3() {
-        return defaultApi3.executeQuery3();
+        return Response.fromResponse(defaultApi3.executeQuery3()).build();
     }
 
     @POST
     @Path("service4")
     public Response service4() {
-        return defaultApi4.executeQuery4();
+        return Response.fromResponse(defaultApi4.executeQuery4()).build();
     }
 
     @POST
     @Path("service5")
     public Response service5() {
-        return defaultApi5.executeQuery5();
+        return Response.fromResponse(defaultApi5.executeQuery5()).build();
     }
 
     @POST
     @Path("service6")
     public Response service6() {
-        return defaultApi6.executeQuery6();
+        return Response.fromResponse(defaultApi6.executeQuery6()).build();
     }
 }

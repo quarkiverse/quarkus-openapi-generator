@@ -8,8 +8,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import org.eclipse.microprofile.config.Config;
-import org.eclipse.microprofile.config.spi.ConfigProviderResolver;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -18,7 +16,9 @@ import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.body.MethodDeclaration;
 
 import io.quarkus.deployment.CodeGenContext;
+import io.smallrye.config.Config;
 import io.smallrye.config.PropertiesConfigSource;
+import io.smallrye.config.SmallRyeConfigBuilder;
 
 class ApicurioKeepLocalRefsTest {
 
@@ -75,7 +75,7 @@ class ApicurioKeepLocalRefsTest {
         Map<String, String> allProperties = new HashMap<>(properties);
         allProperties.put("quarkus.openapi.generator.server.use", "apicurio");
         allProperties.put("quarkus.openapi.generator.server.input-base-dir", "src/test/resources/keep-local-refs");
-        Config config = ConfigProviderResolver.instance().getBuilder()
+        Config config = new SmallRyeConfigBuilder()
                 .withSources(new PropertiesConfigSource(allProperties, "keep-local-refs-test", 100))
                 .build();
 

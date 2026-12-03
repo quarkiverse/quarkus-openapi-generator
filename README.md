@@ -28,7 +28,7 @@ The client and server extensions are powered by the [OpenAPI Generator Tool](htt
 
 
 > [!WARNING]
-> This extension, [like Quarkus 3.7](https://quarkus.io/blog/java-17/), requires Java 17. The last version of this extension that supports earlier versions of Java is [2.2.16](https://github.com/quarkiverse/quarkus-openapi-generator/releases/tag/2.2.16).
+> This extension, like Quarkus 4, requires Java 21.
 
 > [!CAUTION]
 > Check versions 1.x.x if you're still using Quarkus 2. But be aware that we no longer support Quarkus 2. That means there are no updates planned for those versions.

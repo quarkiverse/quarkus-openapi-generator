@@ -5,10 +5,9 @@ import java.io.UncheckedIOException;
 import java.net.URL;
 import java.util.Objects;
 
-import org.eclipse.microprofile.config.Config;
-import org.eclipse.microprofile.config.spi.ConfigProviderResolver;
-
+import io.smallrye.config.Config;
 import io.smallrye.config.PropertiesConfigSource;
+import io.smallrye.config.SmallRyeConfigBuilder;
 
 public final class MockConfigUtils {
 
@@ -23,9 +22,7 @@ public final class MockConfigUtils {
             throw new UncheckedIOException(e);
         }
 
-        return ConfigProviderResolver
-                .instance()
-                .getBuilder()
+        return new SmallRyeConfigBuilder()
                 .withSources(configSource)
                 .build();
     }

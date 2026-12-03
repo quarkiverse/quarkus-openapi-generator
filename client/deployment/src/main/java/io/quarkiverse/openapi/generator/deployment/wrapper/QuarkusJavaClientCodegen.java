@@ -93,6 +93,8 @@ public class QuarkusJavaClientCodegen extends JavaClientCodegen {
         this.testFolder = "";
         this.embeddedTemplateDir = "templates";
         this.supportsAdditionalPropertiesWithComposedSchema = false;
+        // Quarkus ships Jackson 3, where databind annotations live under the tools.jackson package
+        this.importMapping.put("JsonDeserialize", "tools.jackson.databind.annotation.JsonDeserialize");
 
         Boolean beanValidation = (Boolean) this.additionalProperties.getOrDefault("use-bean-validation", false);
 

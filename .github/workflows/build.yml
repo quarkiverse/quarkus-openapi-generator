@@ -32,8 +32,8 @@ jobs:
           windows-latest
         ]
         java: [
-          { 'version': '17' },
-          { 'version': '21' }
+          { 'version': '21' },
+          { 'version': '25' }
         ]
     steps:
       - name: Prepare git
