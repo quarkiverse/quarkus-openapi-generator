@@ -2,6 +2,66 @@
 
 include::./includes/attributes.adoc[]
 
+Version 3.0.0 runs on Quarkus 4 and Quarkus REST, generates code for Jackson 3, and moves the configuration of every extension under a single root.
+
+== Requirements
+
+* Quarkus 4.x.
+* Java 21 or later.
+
+Upgrade your application to Quarkus 4 before you upgrade these extensions. See the https://github.com/quarkusio/quarkus/wiki/Migration-Guides[Quarkus migration guides].
+
+== REST stack
+
+=== Client
+
+The generated clients run on Quarkus REST Client. Add `quarkus-rest-client-jackson` to your project, and remove any RESTEasy Classic client dependency, such as `quarkus-resteasy-client` or `quarkus-resteasy-client-jackson`:
+
+[source,xml]
+----
+<dependency>
+    <groupId>io.quarkus</groupId>
+    <artifactId>quarkus-rest-client-jackson</artifactId>
+</dependency>
+----
+
+If you provide Jackson in another way, set `quarkus.openapi-generator.client.provided-jackson-dependency=true`.
+
+See the https://quarkus.io/guides/rest-migration[Quarkus REST migration guide] for the changes in your own code.
+
+=== Server
+
+The generated server stubs run on Quarkus REST. Add the dependencies listed in xref:server.adoc#rest-stack[REST Stack], and remove any RESTEasy Classic dependency, such as `quarkus-resteasy` or `quarkus-resteasy-jackson`.
+
+The generated interfaces for `multipart/form-data` operations changed. If you implement one of them, update the signature of the method:
+
+[source,java]
+----
+// Before
+public Response upload(@org.jboss.resteasy.annotations.providers.multipart.MultipartForm UploadMultipartForm multipartForm);
+// After
+public Response upload(@jakarta.ws.rs.BeanParam UploadMultipartForm multipartForm);
+----
+
+The fields of the generated multipart form classes use `@org.jboss.resteasy.reactive.PartType`.
+
+== Jackson 3
+
+Quarkus 4 ships Jackson 3. The generated code keeps the annotations from `com.fasterxml.jackson.annotation`, and uses `tools.jackson.databind` for the databind classes, for example `tools.jackson.databind.annotation.JsonDeserialize`.
+
+If your code uses the generated models together with Jackson databind classes, such as `ObjectMapper` or custom serializers, change the imports from `com.fasterxml.jackson.databind` to `tools.jackson.databind`.
+
+== Custom templates
+
+If you override the Qute templates of the client or of the server, compare them with the templates shipped with 3.0.0 and apply these changes:
+
+* Remove the conditions on `is-resteasy-reactive` and keep the Quarkus REST branch. The property is not set anymore, so `{#if is-resteasy-reactive}` is always false.
+* Replace `@org.jboss.resteasy.annotations.providers.multipart.MultipartForm` with `@jakarta.ws.rs.BeanParam`.
+* Replace `@org.jboss.resteasy.annotations.providers.multipart.PartType` with `@org.jboss.resteasy.reactive.PartType`.
+* Replace `com.fasterxml.jackson.databind` with `tools.jackson.databind`.
+
+== Configuration
+
 Version 3.0.0 moves the configuration of every extension under the single root `quarkus.openapi-generator`:
 
 * the client extension uses `quarkus.openapi-generator.client`;
@@ -14,9 +74,9 @@ Before 3.0.0 the client used `quarkus.openapi-generator.codegen` and `quarkus.op
 * *Breaking*: the server keys without the `server` segment, such as `quarkus.openapi.generator.spec`, which were already deprecated, are no longer supported.
 * *Breaking*: `include` and `exclude` are now lists.
 
-== Client
+=== Client
 
-=== New layout
+==== New layout
 
 [cols="1,2,2"]
 |===
@@ -47,7 +107,7 @@ Build time and runtime settings of a specification now share the same namespace,
 
 The `config-key` property keeps working: when it is set, use it as the `<id>`, for example `quarkus.openapi-generator.client.spec.<config-key>.auth.<scheme>.<prop>`. The `quarkus.rest-client.<configKey>` properties are not affected.
 
-=== Renamed properties
+==== Renamed properties
 
 A few properties were renamed to follow the same naming as the server and the other properties. The rename applies to the global properties and to the per-specification properties.
 
@@ -73,7 +133,7 @@ A few properties were renamed to follow the same naming as the server and the ot
 
 For example, `quarkus.openapi-generator.codegen.spec.petstore_json.mutiny=true` becomes `quarkus.openapi-generator.client.spec.petstore_json.use-reactive=true`.
 
-=== Property types
+==== Property types
 
 `include` and `exclude` are now lists of strings, like `include-gavs` and `exclude-gavs`. A single value, or comma separated values, keeps working:
 
@@ -82,7 +142,7 @@ For example, `quarkus.openapi-generator.codegen.spec.petstore_json.mutiny=true` 
 quarkus.openapi-generator.client.include=pet.json,store.json
 ----
 
-=== Examples
+==== Examples
 
 Before:
 
@@ -106,9 +166,9 @@ quarkus.openapi-generator.client.spec.petstore_json.auth.api_key.api-key=secret
 quarkus.openapi-generator.client.spec.petstore_json.exclusive-auth=true
 ----
 
-== Server
+=== Server
 
-=== New layout
+==== New layout
 
 Replace the prefix `quarkus.openapi.generator.server` with `quarkus.openapi-generator.server`. The property names are the same, except for `use-builder`.
 
@@ -126,7 +186,7 @@ Replace the prefix `quarkus.openapi.generator.server` with `quarkus.openapi-gene
 |`quarkus.openapi-generator.server.use-builders`
 |===
 
-=== Removed keys
+==== Removed keys
 
 The keys without the `server` segment were deprecated in 2.x and are no longer supported in 3.0.0. Use the new key with the `server` segment:
 
@@ -147,7 +207,7 @@ The keys without the `server` segment were deprecated in 2.x and are no longer s
 |`quarkus.openapi-generator.server.<prop>`
 |===
 
-== Deprecation warnings
+=== Deprecation warnings
 
 While the old keys are supported, they follow these rules:
 
@@ -160,9 +220,9 @@ The configuration 'quarkus.openapi-generator.codegen.mutiny' is deprecated and w
 * If both the old and the new key are set with different values, a warning is logged and the value of the new key is used.
 * Keys that come from environment variables do not log the warning, because the name of an environment variable does not tell whether it refers to the old or to the new key.
 
-== Things to check
+=== Things to check
 
-=== Specification ids
+==== Specification ids
 
 A specification id that is `client`, `server`, `moqu` or `codegen` can no longer be written with the old runtime keys without ambiguity. Rename the keys to the new layout, where the id is always under `client.spec.<id>`:
 
@@ -174,16 +234,19 @@ quarkus.openapi-generator.client.auth.basic.username=user
 quarkus.openapi-generator.client.spec.client.auth.basic.username=user
 ----
 
-=== Environment variables
+==== Environment variables
 
 Both `quarkus.openapi-generator.*` and `quarkus.openapi.generator.*` map to `QUARKUS_OPENAPI_GENERATOR_*`. The new client keys are `QUARKUS_OPENAPI_GENERATOR_CLIENT_*`, and the new server keys are `QUARKUS_OPENAPI_GENERATOR_SERVER_*`. For the client, environment variables for the old keys, such as `QUARKUS_OPENAPI_GENERATOR_<ID>_AUTH_*`, are not relocated: rename them to `QUARKUS_OPENAPI_GENERATOR_CLIENT_SPEC_<ID>_AUTH_*`.
 
-=== Regenerated sources
+==== Regenerated sources
 
 Because the authentication keys are part of the generation fingerprint, the sources of the client are generated again the first time you build with 3.0.0, even if `skip-if-unchanged` is enabled.
 
 == Step-by-step migration
 
+. Upgrade the application to Quarkus 4 and Java 21.
+. Replace the RESTEasy Classic dependencies with `quarkus-rest-client-jackson` for the client, and with the dependencies listed in xref:server.adoc#rest-stack[REST Stack] for the server.
+. Update your custom templates, if you have any.
 . Upgrade to 3.0.0 and build the project. Every old key in use is reported with a deprecation warning.
 . Replace each key with the one named by the warning. Use the tables above as reference.
 . Replace the removed server keys without the `server` segment.
