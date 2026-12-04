@@ -1,3 +1,5 @@
 release:
-  current-version: 2.24.0
+  current-version: 3.0.0.Beta1
   next-version: 3.0.0-SNAPSHOT
+  pre-release: true
+  latest: false
