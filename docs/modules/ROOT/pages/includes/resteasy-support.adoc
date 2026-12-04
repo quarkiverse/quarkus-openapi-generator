@@ -28,39 +28,39 @@ See https://github.com/quarkiverse/quarkus-openapi-generator/issues/1782[#1782] 
 </dependency>
 ----
 
-To make truly non-blocking calls, you need to also set the `mutiny` option to `true`. This
+To make truly non-blocking calls, you need to also set the `use-reactive` option to `true`. This
 will wrap all API return types in a `io.smallrye.mutiny.Uni`.
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.my_openapi_yaml.mutiny=true
+quarkus.openapi-generator.client.spec.my_openapi_yaml.use-reactive=true
 ----
 
 === Configuring Return `jakarta.ws.rs.core.Response`
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.my_openapi_yaml.mutiny.return-response=true
+quarkus.openapi-generator.client.spec.my_openapi_yaml.use-reactive.return-response=true
 ----
 
 This will configure all API calls to return `Uni<jakarta.ws.rs.core.Response>`.
 
 === Configuring Return Types for Specific Operations
 
-In cases where you need more granular control over the return types of specific OpenAPI operations, you can configure individual operations to return either a `Uni` or a `Multi`. By default, when `mutiny=true` is enabled, all API methods will return a `Uni`. However, if you have operations that should return multiple items reactively, you can specify either `Multi` or `Uni` for those operations.
+In cases where you need more granular control over the return types of specific OpenAPI operations, you can configure individual operations to return either a `Uni` or a `Multi`. By default, when `use-reactive=true` is enabled, all API methods will return a `Uni`. However, if you have operations that should return multiple items reactively, you can specify either `Multi` or `Uni` for those operations.
 
-To achieve this, use the `mutiny.operation-ids` configuration to set the return type for each operation by its `operationId` as defined in the OpenAPI specification.
+To achieve this, use the `use-reactive.operation-ids` configuration to set the return type for each operation by its `operationId` as defined in the OpenAPI specification.
 
 For example:
 
 [source,properties]
 ----
 # Enable Mutiny support for all operations
-quarkus.openapi-generator.codegen.spec.my_openapi_yaml.mutiny=true
+quarkus.openapi-generator.client.spec.my_openapi_yaml.use-reactive=true
 
 # Configure return type for specific operation IDs
-quarkus.openapi-generator.codegen.spec.my_openapi_yaml.mutiny.operation-ids.addPet=Uni
-quarkus.openapi-generator.codegen.spec.my_openapi_yaml.mutiny.operation-ids.updatePet=Multi
+quarkus.openapi-generator.client.spec.my_openapi_yaml.use-reactive.operation-ids.addPet=Uni
+quarkus.openapi-generator.client.spec.my_openapi_yaml.use-reactive.operation-ids.updatePet=Multi
 ----
 
 In this example:
@@ -70,7 +70,7 @@ In this example:
 
 This allows fine-grained control over which operations are expected to return a single result (`Uni`) and which should handle streams of results (`Multi`).
 
-WARNING: If an incorrect or unsupported return type is specified for an `mutiny.operation-ids`, the generator will fallback to returning a `Uni` by default. Ensure that the return type for each operation is either `Uni` or `Multi` to avoid unintended behavior.
+WARNING: If an incorrect or unsupported return type is specified for an `use-reactive.operation-ids`, the generator will fallback to returning a `Uni` by default. Ensure that the return type for each operation is either `Uni` or `Multi` to avoid unintended behavior.
 
 When using RESTEasy Reactive:
 
@@ -86,7 +86,7 @@ You can set the `provided-jackson-dependency` configuration property to `true` t
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.provided-jackson-dependency=true
+quarkus.openapi-generator.client.provided-jackson-dependency=true
 ----
 
 WARNING: When using this option, you are responsible for ensuring that the required Jackson dependencies are available at runtime.

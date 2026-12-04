@@ -45,7 +45,7 @@ public interface GlobalCodegenConfig extends CommonItemConfig {
      * Whether or not to skip validating the input spec prior to generation. By default, invalid specifications will result in
      * an error.
      */
-    @WithName("validateSpec")
+    @WithName("validate-spec")
     @WithDefault("true")
     boolean validateSpec();
 
@@ -53,13 +53,13 @@ public interface GlobalCodegenConfig extends CommonItemConfig {
      * Option to specify files for which generation should be executed only
      */
     @WithName("include")
-    Optional<String> include();
+    Optional<List<String>> include();
 
     /**
      * Option to exclude file from generation
      */
     @WithName("exclude")
-    Optional<String> exclude();
+    Optional<List<String>> exclude();
 
     /**
      * Option to filter artifactId from generation

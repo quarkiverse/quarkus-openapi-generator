@@ -5,7 +5,7 @@ To do so, set the following property in your configuration:
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.my_openapi_yaml.use-dynamic-url=true
+quarkus.openapi-generator.client.spec.my_openapi_yaml.use-dynamic-url=true
 ----
 
 When this property is enabled and `quarkus-rest-client` is present on the classpath, the generator will include a method parameter annotated with `@io.quarkus.rest.client.reactive.Url`. This allows your application to supply the target URL dynamically at runtime.

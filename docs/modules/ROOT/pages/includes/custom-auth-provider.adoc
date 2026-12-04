@@ -7,8 +7,8 @@ By default, the extension searches for pre-configured values. For instance, to p
 
 [source,properties]
 ----
-quarkus.openapi-generator.myopenapi_yaml.auth.mybasicsecscheme.username=alice
-quarkus.openapi-generator.myopenapi_yaml.auth.mybasicsecscheme.password=${SECRET}
+quarkus.openapi-generator.client.spec.myopenapi_yaml.auth.mybasicsecscheme.username=alice
+quarkus.openapi-generator.client.spec.myopenapi_yaml.auth.mybasicsecscheme.password=${SECRET}
 ----
 
 == Overriding with a Custom Implementation

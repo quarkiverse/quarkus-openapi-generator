@@ -15,11 +15,11 @@ class OpenApiConfigValidatorTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "quarkus.openapi-generator.codegen.additional-api-type-annotations",
-            "quarkus.openapi-generator.codegen.spec.spec_yaml.enable-security-generation",
-            "quarkus.openapi-generator.codegen.type-mappings.UUID=String",
-            "quarkus.openapi-generator.codegen.spec.spec_yaml.type-mappings.UUID=String",
-            "quarkus.openapi-generator.codegen.provided-jackson-dependency",
+            "quarkus.openapi-generator.client.additional-api-type-annotations",
+            "quarkus.openapi-generator.client.spec.spec_yaml.enable-security-generation",
+            "quarkus.openapi-generator.client.type-mappings.UUID=String",
+            "quarkus.openapi-generator.client.spec.spec_yaml.type-mappings.UUID=String",
+            "quarkus.openapi-generator.client.provided-jackson-dependency",
     })
     void test_known_configs_ok(String validConfiguration) {
         assertThatCode(() -> OpenApiConfigValidator.validateInputConfiguration(List.of(validConfiguration)))
@@ -28,8 +28,8 @@ class OpenApiConfigValidatorTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "quarkus.openapi-generator.codegen.eenable-security-generation",
-            "quarkus.openapi-generator.codegen.spec.spec_yaml.eenable-security-generation" })
+            "quarkus.openapi-generator.client.eenable-security-generation",
+            "quarkus.openapi-generator.client.spec.spec_yaml.eenable-security-generation" })
     void test_unknown_config_typo(String invalidConfiguration) {
         assertThatExceptionOfType(CodeGenException.class)
                 .isThrownBy(() -> OpenApiConfigValidator

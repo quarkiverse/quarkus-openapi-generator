@@ -3,7 +3,7 @@ operations generated in a single API class, regardless of the tags, set `single-
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.my_openapi_yaml.single-api-name=MyService
+quarkus.openapi-generator.client.spec.my_openapi_yaml.single-api-name=MyService
 ----
 
 The value is used verbatim as the name of the generated class, so the example above generates a single `MyService`

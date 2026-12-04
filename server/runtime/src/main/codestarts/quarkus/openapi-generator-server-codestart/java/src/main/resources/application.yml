@@ -1,5 +1,4 @@
 quarkus:
-  openapi:
-    generator:
-      spec:
-        openapi.yml
+  openapi-generator:
+    server:
+      spec: openapi.yml

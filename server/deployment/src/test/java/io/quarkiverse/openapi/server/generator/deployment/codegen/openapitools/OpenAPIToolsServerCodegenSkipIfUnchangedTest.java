@@ -20,7 +20,7 @@ import io.smallrye.config.common.utils.StringUtil;
 class OpenAPIToolsServerCodegenSkipIfUnchangedTest {
 
     private static final String SPEC_YAML = "petstore.yaml";
-    private static final String CONFIG_PROPERTY = "quarkus.openapi.generator.server.skip-if-unchanged";
+    private static final String CONFIG_PROPERTY = "quarkus.openapi-generator.server.skip-if-unchanged";
 
     private static final String SPEC = """
             openapi: 3.0.1

@@ -8,14 +8,14 @@ By default, the `@RegisterRestClient` `configKey` property is the sanitized name
 public interface DefaultApi { /* omitted */ }
 ----
 
-If you want to use a different configKey than the default one, you can set the `quarkus.openapi-generator.codegen.spec.petstore_json.[config-key]` property.
+If you want to use a different configKey than the default one, you can set the `quarkus.openapi-generator.client.spec.petstore_json.[config-key]` property.
 
-Using the `config-key` the extension allow you to define all allowed properties with `quarkus.openapi-generator.codegen.spec.[my_custom_config_key].*` prefix. For example:
+Using the `config-key` the extension allow you to define all allowed properties with `quarkus.openapi-generator.client.spec.[my_custom_config_key].*` prefix. For example:
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.petstore_json.config-key=petstore
-quarkus.openapi-generator.codegen.spec.petstore.additional-api-type-annotations=@org.test.Foo
+quarkus.openapi-generator.client.spec.petstore_json.config-key=petstore
+quarkus.openapi-generator.client.spec.petstore.additional-api-type-annotations=@org.test.Foo
 ----
 
 With it, you will have the following result:
@@ -32,9 +32,9 @@ NOTE: If you configure the property config-key, it will override the sanitized f
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.petstore_json.config-key=custom_config_key
-quarkus.openapi-generator.codegen.spec.custom_config_key.additional-api-type-annotations=@org.test.Foo
-quarkus.openapi-generator.codegen.spec.petstore_json.additional-api-type-annotations=@org.test.Bar
+quarkus.openapi-generator.client.spec.petstore_json.config-key=custom_config_key
+quarkus.openapi-generator.client.spec.custom_config_key.additional-api-type-annotations=@org.test.Foo
+quarkus.openapi-generator.client.spec.petstore_json.additional-api-type-annotations=@org.test.Bar
 ----
 
 The generated code will be:

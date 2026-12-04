@@ -87,9 +87,9 @@ The token propagation can be used with type "oauth2", "bearer" or "basic" securi
 |Property Key |Example
 
 |`quarkus.openapi-generator.[filename].auth.[security_scheme_name].token-propagation=[true,false]`
-|`quarkus.openapi-generator.petstore_json.auth.petstore_auth.token-propagation=true` +
+|`quarkus.openapi-generator.client.spec.petstore_json.auth.petstore_auth.token-propagation=true` +
 Enables the token propagation for all the operations that are secured with the `petstore_auth` scheme in the `petstore_json` file.
 |`quarkus.openapi-generator.[filename].auth.[security_scheme_name].header-name=[http_header_name]`
-|`quarkus.openapi-generator.petstore_json.auth.petstore_auth.header-name=MyHeaderName` +
+|`quarkus.openapi-generator.client.spec.petstore_json.auth.petstore_auth.header-name=MyHeaderName` +
 Says that the authorization token to propagate will be read from the HTTP header `MyHeaderName` instead of the standard HTTP `Authorization` header.
 |===

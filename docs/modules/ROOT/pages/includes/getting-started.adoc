@@ -36,27 +36,27 @@ WARNING: You probably already have this configuration if you created your applic
 
 Now, create the directory `openapi` under your `src/main/` path and add the OpenAPI spec files there. We support JSON, YAML and YML extensions.
 
-If you want to change the directory where OpenAPI files must be found, use the property `quarkus.openapi-generator.codegen.input-base-dir`.
+If you want to change the directory where OpenAPI files must be found, use the property `quarkus.openapi-generator.client.input-base-dir`.
 IMPORTANT: it is relative to the project base directory. For example, if you have a project called `MyJavaProject` and decide to place them in `MyJavaProject/openapi-definitions`, use the following property:
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.input-base-dir=openapi-definitions
+quarkus.openapi-generator.client.input-base-dir=openapi-definitions
 ----
 
-If you want to change the directory where template files must be found, use the property `quarkus.openapi-generator.codegen.template-base-dir`. If not set the templates will be expected in the build directory under `classes/templates`
+If you want to change the directory where template files must be found, use the property `quarkus.openapi-generator.client.template-base-dir`. If not set the templates will be expected in the build directory under `classes/templates`
 IMPORTANT: it is relative to `src/main`. For example, if you want your custom templates in `src/main/resources/custom-templates`, use the following property:
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.template-base-dir=resources/custom-templates
+quarkus.openapi-generator.client.template-base-dir=resources/custom-templates
 ----
 
 To fine tune the configuration for each spec file, add the following entry to your properties file. In this example, our spec file is in `src/main/openapi/petstore.json`:
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.petstore_json.additional-model-type-annotations=@org.test.Foo;@org.test.Bar
+quarkus.openapi-generator.client.spec.petstore_json.additional-model-type-annotations=@org.test.Foo;@org.test.Bar
 ----
 
 == Global configuration
@@ -67,22 +67,22 @@ For example, to set `return-response` globally:
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.return-response=true
+quarkus.openapi-generator.client.return-response=true
 ----
 
 And to override it for a specific spec:
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.petstore_json.return-response=true
+quarkus.openapi-generator.client.spec.petstore_json.return-response=true
 ----
 
-If you want to change the base package in which the classes are generated, use the `quarkus.openapi-generator.codegen.spec.<filename>.base-package` property.
+If you want to change the base package in which the classes are generated, use the `quarkus.openapi-generator.client.spec.<filename>.base-package` property.
 If a base package is not provided, it will default to `org.openapi.quarkus.<filename>`. For example, `org.openapi.quarkus.petstore_json`.
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.petstore_json.base-package=org.acme
+quarkus.openapi-generator.client.spec.petstore_json.base-package=org.acme
 ----
 
 
@@ -113,45 +113,45 @@ You can customize the name of generated classes. To do that, you must define the
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.petstore_json.api-name-suffix=CustomApiSuffix
+quarkus.openapi-generator.client.spec.petstore_json.api-name-suffix=CustomApiSuffix
 ----
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.petstore_json.model-name-suffix=CustomModelSuffix
+quarkus.openapi-generator.client.spec.petstore_json.model-name-suffix=CustomModelSuffix
 ----
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.petstore_json.model-name-prefix=CustomModelPrefix
+quarkus.openapi-generator.client.spec.petstore_json.model-name-prefix=CustomModelPrefix
 ----
 
 You can remove operationId prefix (e.g. User_findAll=> findAll). To do that, you must define the following properties:
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.petstore_json.remove-operation-id-prefix=true
+quarkus.openapi-generator.client.spec.petstore_json.remove-operation-id-prefix=true
 ----
 
 Character to use as a delimiter for the prefix. Default is '_'.You can define the prefix delimiter (e.g. User.findAll=> findAll):
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.petstore_json.remove-operation-id-prefix-delimiter=.
+quarkus.openapi-generator.client.spec.petstore_json.remove-operation-id-prefix-delimiter=.
 ----
 
 You can define count of delimiter for the prefix (e.g. org.acme.UserResource.findAll=> findAll). Use -1 for last Default:
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.petstore_json.remove-operation-id-prefix-count=3
+quarkus.openapi-generator.client.spec.petstore_json.remove-operation-id-prefix-count=3
 ----
 
 The same way you can add any additional annotations to the generated api files with `additional-api-type-annotations`. Given you want to include Foo and Bar annotations, you must define additional-api-type-annotations as:
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.petstore_json.additional-api-type-annotations=@org.test.Foo;@org.test.Bar
+quarkus.openapi-generator.client.spec.petstore_json.additional-api-type-annotations=@org.test.Foo;@org.test.Bar
 ----
 
 WARNING: Note that the file name`petstore_json`is used to configure the specific information for each spec. We follow the https://github.com/eclipse/microprofile-config/blob/master/spec/src/main/asciidoc/configsources.asciidoc#environment-variables-mapping-rules[Environment Variables Mapping Rules] from Microprofile Configuration to sanitize the OpenAPI spec filename. Any non-alphabetic characters are replaced by an underscore `_`.

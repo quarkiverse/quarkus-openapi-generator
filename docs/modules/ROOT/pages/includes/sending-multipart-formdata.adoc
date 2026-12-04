@@ -106,7 +106,7 @@ the `skip-form-model` property corresponding to your spec in the `application.pr
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.my_multipart_requests_yml.skip-form-model=false
+quarkus.openapi-generator.client.spec.my_multipart_requests_yml.skip-form-model=false
 ----
 
 See the module https://github.com/quarkiverse/quarkus-openapi-generator/tree/main/integration-tests/multipart-request[multipart-request] for an example of how to use this feature with generated multipart POJOs, and https://github.com/quarkiverse/quarkus-openapi-generator/tree/main/client/integration-tests/multipart-client-form[multipart-client-form] for an example using `ClientMultipartForm`.
@@ -115,21 +115,21 @@ In case the default `PartFilename` annotation is not required, its generation ca
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.my_multipart_requests_yml.generate-part-filename=false
+quarkus.openapi-generator.client.spec.my_multipart_requests_yml.generate-part-filename=false
 ----
 
 By default, the `PartFilename` value representing the filename is prefixed by the field name. This can be changed by setting the `use-field-name-in-part-filename` property (globally or corresponding to your spec) in the `application.properties` to `false`, e.g.:
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.my_multipart_requests_yml.use-field-name-in-part-filename=false
+quarkus.openapi-generator.client.spec.my_multipart_requests_yml.use-field-name-in-part-filename=false
 ----
 
 And in case the default `PartFilename` value is not suitable (e.g. a conversion service only allows/supports specific extensions), the value can be set by using the `part-filename-value` property (globally or corresponding to your spec) in the `application.properties`, e.g.:
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.my_first_multipart_requests_yml.part-filename-value=".pdf"
+quarkus.openapi-generator.client.spec.my_first_multipart_requests_yml.part-filename-value=".pdf"
 ----
 
 So for instance, by setting `part-filename-value` to `some.pdf` and `use-field-name-in-part-filename` to `false` the generated code will look like this:

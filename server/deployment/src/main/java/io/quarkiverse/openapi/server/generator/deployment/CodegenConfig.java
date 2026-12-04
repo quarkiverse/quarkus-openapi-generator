@@ -8,16 +8,10 @@ import io.smallrye.config.ConfigMapping;
 @ConfigMapping(prefix = CodegenConfig.CODEGEN_TIME_CONFIG_PREFIX)
 public interface CodegenConfig extends ServerCodegenConfig {
 
-    String CODEGEN_TIME_CONFIG_PREFIX = "quarkus.openapi.generator";
-    String CODEGEN_BASE_PACKAGE = CODEGEN_TIME_CONFIG_PREFIX + ".base-package";
-    String CODEGEN_SPEC = CODEGEN_TIME_CONFIG_PREFIX + ".spec";
-    String INPUT_BASE_DIR = CODEGEN_TIME_CONFIG_PREFIX + ".input-base-dir";
-    String CODEGEN_REACTIVE = CODEGEN_TIME_CONFIG_PREFIX + ".reactive";
-    String GENERATE_BUILDERS = CODEGEN_TIME_CONFIG_PREFIX + ".builders";
-    String CODEGEN_BEAN_VALIDATION = CODEGEN_TIME_CONFIG_PREFIX + ".use-bean-validation";
-
-    // all new properties related to server generator must be prefixed with 'server'.
+    String CODEGEN_TIME_CONFIG_PREFIX = "quarkus.openapi-generator";
     String SERVER = ".server";
+    String CODEGEN_SERVER_PREFIX = CODEGEN_TIME_CONFIG_PREFIX + SERVER;
+
     String CODEGEN_SERVER_USE = CODEGEN_TIME_CONFIG_PREFIX + SERVER + ".use";
     String CODEGEN_SERVER_BASE_PACKAGE = CODEGEN_TIME_CONFIG_PREFIX + SERVER + ".base-package";
     String CODEGEN_SERVER_SPEC = CODEGEN_TIME_CONFIG_PREFIX + SERVER + ".spec";
@@ -33,31 +27,6 @@ public interface CodegenConfig extends ServerCodegenConfig {
     String CODEGEN_SERVER_INCLUDE = CODEGEN_TIME_CONFIG_PREFIX + SERVER + ".include";
     String CODEGEN_SERVER_EXCLUDE = CODEGEN_TIME_CONFIG_PREFIX + SERVER + ".exclude";
 
-    static String getBasePackagePropertyName() {
-        return CODEGEN_BASE_PACKAGE;
-    }
-
-    static String getSpecPropertyName() {
-        return CODEGEN_SPEC;
-    }
-
-    static String getInputBaseDirPropertyName() {
-        return INPUT_BASE_DIR;
-    }
-
-    static String getCodegenReactive() {
-        return CODEGEN_REACTIVE;
-    }
-
-    static String getGenerateBuilders() {
-        return GENERATE_BUILDERS;
-    }
-
-    static String getUseBeanValidation() {
-        return CODEGEN_BEAN_VALIDATION;
-    }
-
-    // under .server
     static String getServerBasePackagePropertyName() {
         return CODEGEN_SERVER_BASE_PACKAGE;
     }

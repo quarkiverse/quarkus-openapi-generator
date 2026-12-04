@@ -131,7 +131,7 @@ class ApiKeyOpenApiSpecProviderTest extends AbstractOpenApiSpecProviderTest<ApiK
 
             assertThatThrownBy(() -> new ApiKeyAuthenticationProvider(OPEN_API_FILE_SPEC_ID, AUTH_SCHEME_NAME, ApiKeyIn.header,
                     API_KEY_NAME, List.of(), new ConfigCredentialsProvider()))
-                    .hasMessageContaining("quarkus.openapi-generator.%s.auth.%s.token-propagation",
+                    .hasMessageContaining("quarkus.openapi-generator.client.spec.%s.auth.%s.token-propagation",
                             OPEN_API_FILE_SPEC_ID, AUTH_SCHEME_NAME);
         }
     }

@@ -49,7 +49,7 @@ class OpenApiGeneratorCodeGenShouldRunTest {
         createDir("mycustompath");
 
         Config config = config(Map.of(
-                "quarkus.openapi-generator.codegen.input-base-dir", "mycustompath"));
+                "quarkus.openapi-generator.client.input-base-dir", "mycustompath"));
 
         Path mainSourceDir = projectDir.resolve("src").resolve("main").resolve("openapi");
         Path testSourceDir = projectDir.resolve("src").resolve("test").resolve("openapi");

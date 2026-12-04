@@ -15,58 +15,6 @@ public interface ServerCodegenConfig {
     String APICURIO = "apicurio";
     String OPENAPITOOLS = "openapitools";
 
-    /**
-     * The OpenAPI specification filename.
-     *
-     * @deprecated Use {@code quarkus.openapi.generator.server.<tool>.spec} instead.
-     */
-    @Deprecated(forRemoval = true)
-    Optional<String> spec();
-
-    /**
-     * The input base dir where the OpenAPI specification is.
-     * <p>
-     *
-     * @deprecated Use {@code quarkus.openapi.generator.server.<tool>.input-base-dir} instead.
-     */
-    @Deprecated(forRemoval = true)
-    Optional<String> inputBaseDir();
-
-    /**
-     * Whether it must generate with reactive code.
-     * <p>
-     *
-     * @deprecated Use {@code quarkus.openapi.generator.server.<tool>.use-reactive} instead.
-     */
-    @Deprecated(forRemoval = true)
-    Optional<Boolean> reactive();
-
-    /**
-     * Whether it must generate builders for properties.
-     * <p>
-     *
-     * @deprecated {@code quarkus.openapi.generator.server.<tool>.use-builders} instead.
-     */
-    @Deprecated(forRemoval = true)
-    Optional<Boolean> builders();
-
-    /**
-     * The base package to be used to generated sources.
-     * <p>
-     *
-     * @deprecated Use {@code quarkus.openapi.generator.server.<tool>.base-package} instead.
-     */
-    @Deprecated(forRemoval = true)
-    Optional<String> basePackage();
-
-    /**
-     * Whether it must generate resources and beans using bean validation (JSR-303).
-     *
-     * @deprecated Use {@code quarkus.openapi.generator.server.<tool>.use-bean-validation} instead.
-     */
-    @Deprecated(forRemoval = true)
-    Optional<Boolean> useBeanValidation();
-
     ServerConfig server();
 
     @ConfigGroup
@@ -102,8 +50,8 @@ public interface ServerCodegenConfig {
         /**
          * Whether it must generate builders for properties.
          */
-        @WithDefault("false")
-        Optional<Boolean> useBuilder();
+        @WithDefault("true")
+        Optional<Boolean> useBuilders();
 
         /**
          * The base package to be used to generated sources.
@@ -124,7 +72,7 @@ public interface ServerCodegenConfig {
          * reactive mode), allowing implementors to control the HTTP response status code (e.g. 201 Created).
          * Streaming endpoints are out of scope for this flag.
          * This property only applies when using the {@code openapitools} code generator
-         * (i.e. when {@code quarkus.openapi.generator.server.use} is set to {@code openapitools}).
+         * (i.e. when {@code quarkus.openapi-generator.server.use} is set to {@code openapitools}).
          * By default this is {@code false}, preserving backward-compatible return types.
          */
         @WithDefault("false")
@@ -138,7 +86,7 @@ public interface ServerCodegenConfig {
          * are generated as {@code jakarta.ws.rs.core.Response} and {@code java.io.InputStream}. When enabled, they are
          * generated with the model types instead, such as {@code List<Model>}, {@code Model} and {@code Model data}.
          * <p>
-         * It can also be set per specification with {@code quarkus.openapi.generator.server.spec.<id>.keep-local-refs}.
+         * It can also be set per specification with {@code quarkus.openapi-generator.server.spec.<id>.keep-local-refs}.
          * <p>
          * Only applied for {@code apicurio} generator.
          */

@@ -65,7 +65,7 @@ public class Pageable {
 
 You can disable this feature by setting the following property in your configuration:
 [source,properties]
-quarkus.openapi-generator.codegen.spec.generate-model-for-usage-as-bean-param=false
+quarkus.openapi-generator.client.spec.generate-model-for-usage-as-bean-param=false
 ----
 
 Model specific configuration is not supported. Either all models are generated for usage as Bean Parameters or none.
