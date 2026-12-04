@@ -17,7 +17,7 @@ import io.smallrye.config.common.utils.StringUtil;
 @ConfigMapping(prefix = "quarkus." + CodegenConfig.CODEGEN_TIME_CONFIG_PREFIX)
 public interface CodegenConfig extends GlobalCodegenConfig {
 
-    String CODEGEN_TIME_CONFIG_PREFIX = "openapi-generator.codegen";
+    String CODEGEN_TIME_CONFIG_PREFIX = "openapi-generator.client";
 
     String API_PKG_SUFFIX = ".api";
     String MODEL_PKG_SUFFIX = ".model";
@@ -43,7 +43,7 @@ public interface CodegenConfig extends GlobalCodegenConfig {
         ARTIFACT_ID_FILTER("artifact-id-filter"),
         INCLUDE_GAVS("include-gavs"),
         EXCLUDE_GAVS("exclude-gavs"),
-        VALIDATE_SPEC("validateSpec"),
+        VALIDATE_SPEC("validate-spec"),
         DEFAULT_SECURITY_SCHEME("default-security-scheme"),
         SKIP_IF_UNCHANGED("skip-if-unchanged"),
         PROVIDED_JACKSON_DEPENDENCY("provided-jackson-dependency"),
@@ -60,9 +60,9 @@ public interface CodegenConfig extends GlobalCodegenConfig {
         //global & spec configs
         API_CDI_SCOPE("api-cdi-scope"),
         SKIP_FORM_MODEL("skip-form-model"),
-        MUTINY("mutiny"),
-        MUTINY_RETURN_RESPONSE("mutiny.return-response"),
-        MUTINY_OPERATION_IDS("mutiny.operation-ids"),
+        USE_REACTIVE("use-reactive"),
+        USE_REACTIVE_RETURN_RESPONSE("use-reactive.return-response"),
+        USE_REACTIVE_OPERATION_IDS("use-reactive.operation-ids"),
         ADDITIONAL_MODEL_TYPE_ANNOTATIONS("additional-model-type-annotations"),
         ADDITIONAL_ENUM_TYPE_UNEXPECTED_MEMBER("additional-enum-type-unexpected-member"),
         ADDITIONAL_ENUM_TYPE_UNEXPECTED_MEMBER_NAME("additional-enum-type-unexpected-member-name"),
@@ -71,7 +71,7 @@ public interface CodegenConfig extends GlobalCodegenConfig {
         TYPE_MAPPINGS("type-mappings"),
         IMPORT_MAPPINGS("import-mappings"),
         SCHEMA_MAPPINGS("schema-mappings"),
-        NORMALIZER("open-api-normalizer"),
+        NORMALIZER("openapi-normalizer"),
         SINGLE_API_NAME("single-api-name"),
         RETURN_RESPONSE("return-response"),
         ENABLE_SECURITY_GENERATION("enable-security-generation"),
@@ -130,31 +130,31 @@ public interface CodegenConfig extends GlobalCodegenConfig {
     }
 
     /**
-     * Return global config name, openapi-generator.codegen.config-name
+     * Return global config name, openapi-generator.client.config-name
      */
     static String getGlobalConfigName(ConfigName configName) {
         return String.format(BUILD_TIME_GLOBAL_PREFIX_FORMAT, configName.name);
     }
 
     /**
-     * Return spec config name openapi-generator.codegen.spec.%s.config-name
+     * Return spec config name openapi-generator.client.spec.%s.config-name
      */
     static String getSpecConfigName(ConfigName configName, final Path openApiFilePath) {
         return String.format("%s.%s", getBuildTimeSpecPropertyPrefix(openApiFilePath), configName.name);
     }
 
     /**
-     * Return gav config name openapi-generator.codegen.gav.%s.config-name
+     * Return gav config name openapi-generator.client.gav.%s.config-name
      */
     static String getGavConfigName(ConfigName configName, final Path openApiFilePath) {
         return String.format("%s.%s", getBuildTimeGavPropertyPrefix(openApiFilePath), configName.name);
     }
 
     /**
-     * Return spec config name by config-key (<b>openapi-generator.codegen.spec.%s.config-key</b>) property.
-     * For example, given a configuration <code>quarkus.openapi.generator.codegen.spec.spec_yaml.config-key=petstore</code>, the
+     * Return spec config name by config-key (<b>openapi-generator.client.spec.%s.config-key</b>) property.
+     * For example, given a configuration <code>quarkus.openapi-generator.client.spec.spec_yaml.config-key=petstore</code>, the
      * returned value is
-     * <code>openapi.generator.codegen.spec.petstore.mutiny</code>.
+     * <code>quarkus.openapi-generator.client.spec.petstore.use-reactive</code>.
      */
     static String getSpecConfigNameByConfigKey(final String configKey, final ConfigName configName) {
         String buildTimeSpecPropertyPrefix = String.format(BUILD_TIME_SPEC_PREFIX_FORMAT, configKey);

@@ -1,6 +1,6 @@
 quarkus:
   openapi-generator:
-    codegen:
+    client:
       spec:
         openapi_yml:
           model-name-prefix: QuarkusOpenApiGenerator

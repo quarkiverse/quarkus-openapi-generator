@@ -69,7 +69,6 @@ public abstract class OpenApiGeneratorCodeGenBase implements CodeGenProvider {
     static final Set<String> SUPPORTED_EXTENSIONS_WITH_LEADING_DOT = Set.of("." + YAML, "." + YML, "." + JSON);
 
     private static final String DEFAULT_PACKAGE = "org.openapi.quarkus";
-    private static final String CONFIG_KEY_PROPERTY = "config-key";
 
     private static final DefaultArtifactVersion BREAKING_QUARKUS_VERSION = new DefaultArtifactVersion("3.4.1");
     private static final DefaultArtifactVersion TARGET_QUARKUS_VERSION = new DefaultArtifactVersion(Version.getVersion());
@@ -285,7 +284,7 @@ public abstract class OpenApiGeneratorCodeGenBase implements CodeGenProvider {
         getRemoveOperationIdPrefixCount(config, openApiFilePath)
                 .ifPresent(generator::withRemoveOperationIdPrefixCount);
 
-        getValues(config, openApiFilePath, CodegenConfig.ConfigName.MUTINY, Boolean.class)
+        getValues(config, openApiFilePath, CodegenConfig.ConfigName.USE_REACTIVE, Boolean.class)
                 .ifPresent(generator::withMutiny);
 
         getValues(config, openApiFilePath, CodegenConfig.ConfigName.SKIP_FORM_MODEL, String.class)
@@ -322,7 +321,7 @@ public abstract class OpenApiGeneratorCodeGenBase implements CodeGenProvider {
         getValues(config, openApiFilePath, CodegenConfig.ConfigName.RETURN_RESPONSE, String.class)
                 .ifPresent(generator::withReturnResponse);
 
-        getValues(config, openApiFilePath, CodegenConfig.ConfigName.MUTINY_RETURN_RESPONSE, String.class)
+        getValues(config, openApiFilePath, CodegenConfig.ConfigName.USE_REACTIVE_RETURN_RESPONSE, String.class)
                 .ifPresent(generator::withMutinyReturnResponse);
 
         generator.withEnabledSecurityGeneration(
@@ -392,7 +391,8 @@ public abstract class OpenApiGeneratorCodeGenBase implements CodeGenProvider {
                 CodegenConfig.ConfigName.ADDITIONAL_PROPERTIES_AS_ATTRIBUTE, Boolean.class)
                 .orElse(Boolean.FALSE);
 
-        getValues(smallRyeConfig, openApiFilePath, CodegenConfig.ConfigName.MUTINY_OPERATION_IDS, String.class, String.class)
+        getValues(smallRyeConfig, openApiFilePath, CodegenConfig.ConfigName.USE_REACTIVE_OPERATION_IDS, String.class,
+                String.class)
                 .ifPresent(generator::withMutinyReturnTypes);
 
         generator.withAdditionalPropertiesAsAttribute(additionalPropertiesAsAttribute);
@@ -521,8 +521,7 @@ public abstract class OpenApiGeneratorCodeGenBase implements CodeGenProvider {
     }
 
     private static Optional<String> getConfigKeyValue(Config config, Path openApiFilePath) {
-        String configKey = String.format("quarkus.openapi-generator.codegen.spec.%s.%s", getSanitizedFileName(openApiFilePath),
-                CONFIG_KEY_PROPERTY);
+        String configKey = getSpecConfigName(ConfigName.CONFIG_KEY, openApiFilePath);
         return config.getOptionalValue(configKey, String.class)
                 .filter(Predicate.not(String::isBlank));
     }

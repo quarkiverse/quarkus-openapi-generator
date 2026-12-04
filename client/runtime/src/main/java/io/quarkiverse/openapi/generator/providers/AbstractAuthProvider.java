@@ -23,7 +23,7 @@ public abstract class AbstractAuthProvider implements AuthProvider {
     private static final String BASIC_WITH_SPACE = "Basic ";
 
     private static final String CANONICAL_AUTH_CONFIG_PROPERTY_NAME = "quarkus." + RUNTIME_TIME_CONFIG_PREFIX
-            + ".%s.auth.%s.%s";
+            + ".spec.%s.auth.%s.%s";
 
     private final String openApiSpecId;
     private final String name;

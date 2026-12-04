@@ -33,5 +33,5 @@ Per-media-type method generation can be enabled either globally or per OpenAPI s
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.my_openapi_yaml.method-per-media-type=true
+quarkus.openapi-generator.client.spec.my_openapi_yaml.method-per-media-type=true
 ----

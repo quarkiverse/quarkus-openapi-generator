@@ -6,7 +6,7 @@ The value can be customised with `additional-enum-type-unexpected-member-string-
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.my_openapi_yaml.additional-enum-type-unexpected-member=true
-quarkus.openapi-generator.codegen.spec.my_openapi_yaml.additional-enum-type-unexpected-member.name=UNEXPECTED
-quarkus.openapi-generator.codegen.spec.my_openapi_yaml.additional-enum-type-unexpected-member-string-value=unexpected
+quarkus.openapi-generator.client.spec.my_openapi_yaml.additional-enum-type-unexpected-member=true
+quarkus.openapi-generator.client.spec.my_openapi_yaml.additional-enum-type-unexpected-member.name=UNEXPECTED
+quarkus.openapi-generator.client.spec.my_openapi_yaml.additional-enum-type-unexpected-member-string-value=unexpected
 ----

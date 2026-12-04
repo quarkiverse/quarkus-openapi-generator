@@ -61,14 +61,14 @@ Set it globally for all specs:
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.preferred-content-type=application/json
+quarkus.openapi-generator.client.preferred-content-type=application/json
 ----
 
 Or for a specific OpenAPI document:
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.my_openapi_yaml.preferred-content-type=application/json
+quarkus.openapi-generator.client.spec.my_openapi_yaml.preferred-content-type=application/json
 ----
 
 This property works independently of the `method-per-media-type` configuration.

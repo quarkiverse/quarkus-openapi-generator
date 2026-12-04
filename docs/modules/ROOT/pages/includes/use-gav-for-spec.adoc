@@ -35,7 +35,7 @@ To configure the client generation process, add common options to your `applicat
 
 e.g.
 [source,properties]
-quarkus.openapi-generator.codegen.spec.com_example_customer_openapi.serializable-model=true
+quarkus.openapi-generator.client.spec.com_example_customer_openapi.serializable-model=true
 
 === JAR or ZIP Files containing specification
 To load an OpenAPI specification from a Maven GAV dependency packaged as a JAR or ZIP file, use the following configuration:
@@ -52,11 +52,11 @@ Add the dependency to your `pom.xml`:
 GAV scanning is activated by default. JAR and ZIP types are supported. The default artifact ID filter is `.\*openapi.*`. To add
 GAV scanning support for JAR and ZIP files, you also need to add each GAV explicitly in your `application.properties`:
 [source,properties]
-quarkus.openapi-generator.codegen.include-gavs=com.example:customer-openapi
+quarkus.openapi-generator.client.include-gavs=com.example:customer-openapi
 
 If your specification file is not named `openapi.yaml`, you need to specify the path to the file inside the archive.
 [source,properties]
-quarkus.openapi-generator.codegen.gav.com_example_customer_openapi.spec-files=customer.yaml
+quarkus.openapi-generator.client.gav.com_example_customer_openapi.spec-files=customer.yaml
 
 ==== Note
 - You can also have multiple specification files inside the same archive

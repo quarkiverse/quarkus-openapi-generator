@@ -20,7 +20,7 @@ public interface AuthConfig {
      * For example, given a file named petstore.json with a securityScheme named "petstore-auth" the following configuration
      * must be used.
      * <p>
-     * quarkus.openapi-generator.petstore_json.auth.petstore_auth.token-propagation=true
+     * quarkus.openapi-generator.client.spec.petstore_json.auth.petstore_auth.token-propagation=true
      *
      * @see AuthsConfig
      * @see SpecItemConfig
@@ -35,7 +35,7 @@ public interface AuthConfig {
      * For example, given a file named petstore.json with a securityScheme named "petstore-auth" the following configuration
      * must be used.
      * <p>
-     * quarkus.openapi-generator.petstore_json.auth.petstore_auth.header-name=MyParticularHttpHeaderName
+     * quarkus.openapi-generator.client.spec.petstore_json.auth.petstore_auth.header-name=MyParticularHttpHeaderName
      *
      * @see AuthsConfig
      * @see SpecItemConfig
@@ -49,7 +49,7 @@ public interface AuthConfig {
      * For example, given a file named petstore.json with a securityScheme named "petstore-basic-auth", that is of
      * http basic authentication type, the following configuration can establish the user to be used.
      * <p/>
-     * quarkus.openapi-generator.petstore_json.auth.petstore_basic_auth.username=MyUserName
+     * quarkus.openapi-generator.client.spec.petstore_json.auth.petstore_basic_auth.username=MyUserName
      *
      * @return the username portion for Basic Authentication
      * @see AuthConfig#password()
@@ -64,7 +64,7 @@ public interface AuthConfig {
      * For example, given a file named petstore.json with a securityScheme named "petstore-basic-auth", that is of
      * http basic authentication type, the following configuration can establish the password to be used.
      * <p/>
-     * quarkus.openapi-generator.petstore_json.auth.petstore_basic_auth.password=MyPassword
+     * quarkus.openapi-generator.client.spec.petstore_json.auth.petstore_basic_auth.password=MyPassword
      * <p/>
      * Ignored if the given securityScheme is not Basic Authentication
      *
@@ -81,7 +81,7 @@ public interface AuthConfig {
      * For example, given a file named petstore.json with a securityScheme named "petstore-bearer-auth", that is of
      * bearer authentication type, the following configuration can establish the token to be used.
      * <p/>
-     * quarkus.openapi-generator.petstore_json.auth.petstore_bearer_auth.token=1234567890
+     * quarkus.openapi-generator.client.spec.petstore_json.auth.petstore_bearer_auth.token=1234567890
      * <p/>
      * Ignored if the given securityScheme is not Bearer Token Authentication
      *
@@ -96,7 +96,7 @@ public interface AuthConfig {
      * For example, given a file named petstore.json with a securityScheme named "petstore-apikey-auth", that is of
      * API Key authentication type, the following configuration can establish the API Key to be used.
      * <p/>
-     * quarkus.openapi-generator.petstore_json.auth.petstore_apikey_auth.api-key=${MY_SECRET_KEY_IN_AN_ENV_VAR}
+     * quarkus.openapi-generator.client.spec.petstore_json.auth.petstore_apikey_auth.api-key=${MY_SECRET_KEY_IN_AN_ENV_VAR}
      * <p/>
      * Ignored if the given securityScheme is not API Key Authentication
      *

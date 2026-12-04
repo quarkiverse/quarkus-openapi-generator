@@ -86,7 +86,7 @@ The model classes, such as `Animal`, are still generated.
 
 ==== 1. Find the YAML specifications generated with Apicurio
 
-Only `.yaml` and `.yml` specifications generated with `quarkus.openapi.generator.server.use=apicurio`, the default generator, are affected.
+Only `.yaml` and `.yml` specifications generated with `quarkus.openapi-generator.server.use=apicurio`, the default generator, are affected.
 
 ==== 2. Update the implementations of the generated interfaces
 
@@ -123,9 +123,9 @@ Since 2.24.0, set the `keep-local-refs` property to keep the local references an
 [source,properties]
 ----
 # all specifications
-quarkus.openapi.generator.server.keep-local-refs=true
+quarkus.openapi-generator.server.keep-local-refs=true
 # a single specification
-quarkus.openapi.generator.server.spec.<id>.keep-local-refs=true
+quarkus.openapi-generator.server.spec.<id>.keep-local-refs=true
 ----
 
 == Further reading

@@ -12,5 +12,5 @@ Given you want to validate parameters of components from `my-openapi.yaml` file,
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.my_openapi_yaml.use-bean-validation=true
+quarkus.openapi-generator.client.spec.my_openapi_yaml.use-bean-validation=true
 ----

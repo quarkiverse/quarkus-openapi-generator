@@ -46,7 +46,7 @@ public class BaseCompositeAuthenticationProvider implements ClientRequestFilter 
      */
     public static final String OPERATION_ID_PROPERTY = "io.quarkiverse.openapi.generator.operationId";
 
-    static final String EXCLUSIVE_AUTH_CONFIG_PREFIX = "quarkus.openapi-generator.";
+    static final String EXCLUSIVE_AUTH_CONFIG_PREFIX = "quarkus.openapi-generator.client.spec.";
     static final String EXCLUSIVE_AUTH_CONFIG_SUFFIX = ".exclusive-auth";
 
     private final List<AuthProvider> authProviders;

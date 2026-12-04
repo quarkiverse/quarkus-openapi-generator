@@ -23,8 +23,8 @@ import io.smallrye.config.SmallRyeConfigBuilder;
 class ApicurioKeepLocalRefsTest {
 
     private static final Path INPUT_DIR = Path.of("src/test/resources");
-    private static final String GLOBAL_PROPERTY = "quarkus.openapi.generator.server.keep-local-refs";
-    private static final String SPEC_PROPERTY = "quarkus.openapi.generator.server.spec.keep_local_refs_yaml.keep-local-refs";
+    private static final String GLOBAL_PROPERTY = "quarkus.openapi-generator.server.keep-local-refs";
+    private static final String SPEC_PROPERTY = "quarkus.openapi-generator.server.spec.keep_local_refs_yaml.keep-local-refs";
 
     @TempDir
     Path tempDir;
@@ -73,8 +73,8 @@ class ApicurioKeepLocalRefsTest {
 
     private Map<String, String> generate(Map<String, String> properties) throws Exception {
         Map<String, String> allProperties = new HashMap<>(properties);
-        allProperties.put("quarkus.openapi.generator.server.use", "apicurio");
-        allProperties.put("quarkus.openapi.generator.server.input-base-dir", "src/test/resources/keep-local-refs");
+        allProperties.put("quarkus.openapi-generator.server.use", "apicurio");
+        allProperties.put("quarkus.openapi-generator.server.input-base-dir", "src/test/resources/keep-local-refs");
         Config config = new SmallRyeConfigBuilder()
                 .withSources(new PropertiesConfigSource(allProperties, "keep-local-refs-test", 100))
                 .build();

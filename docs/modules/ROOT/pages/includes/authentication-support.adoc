@@ -40,8 +40,8 @@ If the OpenAPI specification file has `securitySchemes` definitions, but no http
 |Description |Property Key |Example
 
 |Create security for the referenced security scheme
-|`quarkus.openapi-generator.codegen.default-security-scheme`
-|`quarkus.openapi-generator.codegen.default-security-scheme=api_key`
+|`quarkus.openapi-generator.client.default-security-scheme`
+|`quarkus.openapi-generator.client.default-security-scheme=api_key`
 |===
 
 See the module https://github.com/quarkiverse/quarkus-openapi-generator/tree/main/client/integration-tests/security[security] for an example of how to use this feature.
@@ -58,7 +58,7 @@ If your specification uses security schemes as *alternatives* (only one needs to
 
 |Enable exclusive (OR) authentication
 |`quarkus.openapi-generator.[filename].exclusive-auth`
-|`quarkus.openapi-generator.petstore_json.exclusive-auth=true`
+|`quarkus.openapi-generator.client.spec.petstore_json.exclusive-auth=true`
 |===
 
 NOTE: The https://spec.openapis.org/oas/v3.1.0#security-requirement-object[OpenAPI specification] distinguishes between alternative security requirements (OR) and conjunctive requirements (AND). However, the upstream code generator flattens both into a single list, so the extension cannot automatically determine the intended semantics. Use this flag to select the behavior that matches your API's requirements.
@@ -73,10 +73,10 @@ For Basic HTTP Authentication, these are the supported configurations:
 
 |Username credentials
 |`quarkus.openapi-generator.[filename].auth.[security_scheme_name].username`
-| `quarkus.openapi-generator.petstore_json.auth.basic_auth.username`
+| `quarkus.openapi-generator.client.spec.petstore_json.auth.basic_auth.username`
 |Password credentials
 |`quarkus.openapi-generator.[filename].auth.[security_scheme_name].password`
-|`quarkus.openapi-generator.petstore_json.auth.basic_auth-password`
+|`quarkus.openapi-generator.client.spec.petstore_json.auth.basic_auth-password`
 |===
 
 == Bearer Token Authentication
@@ -91,7 +91,7 @@ NOTE: The `security_scheme_name` portion is a placeholder for the actual securit
 
 |Bearer Token
 |`quarkus.openapi-generator.[filename].auth.[security_scheme_name].bearer-token`
-|`quarkus.openapi-generator.petstore_json.auth.bearer.bearer-token`
+|`quarkus.openapi-generator.client.spec.petstore_json.auth.bearer.bearer-token`
 |===
 
 == API Key Authentication
@@ -104,7 +104,7 @@ Similarly to bearer token, the API Key Authentication also has the token entry k
 
 |API Key
 |`quarkus.openapi-generator.[filename].auth.[security_scheme_name].api-key`
-|`quarkus.openapi-generator.petstore_json.auth.api_key.api-key`
+|`quarkus.openapi-generator.client.spec.petstore_json.auth.api_key.api-key`
 |===
 
 The API Key scheme has an additional property that requires where to add the API key in the request token: header, cookie or query. The inner provider takes care of that for you.
@@ -193,7 +193,7 @@ RESTEasy Reactive:
 ----
 
 If authentication support doesn't suit your needs you can decide to disable it with `enable-security-generation=false`. In such case CompositeAuthenticationProvider and AuthenticationPropagationHeadersFactory wont be generated and used with your api.
-The option can be set globally with `quarkus.openapi-generator.codegen.enable-security-generation` or per api `quarkus.openapi-generator.codegen.spec.my_spec_yml.enable-security-generation`
+The option can be set globally with `quarkus.openapi-generator.client.enable-security-generation` or per api `quarkus.openapi-generator.client.spec.my_spec_yml.enable-security-generation`
 Custom authentication provider can be used with `additional-api-type-annotations`
 
 See the module https://github.com/quarkiverse/quarkus-openapi-generator/tree/main/integration-tests/generation-tests[generation-tests] for an example of how to use this feature.

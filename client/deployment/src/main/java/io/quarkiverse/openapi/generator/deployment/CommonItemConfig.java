@@ -83,7 +83,7 @@ public interface CommonItemConfig {
     /**
      * Defines the normalizer options.
      */
-    @WithName("open-api-normalizer")
+    @WithName("openapi-normalizer")
     Map<String, String> normalizer();
 
     /**
@@ -100,54 +100,54 @@ public interface CommonItemConfig {
      * Enable SmallRye Mutiny support. If you set this to {@code true}, all return types will be wrapped in
      * {@link io.smallrye.mutiny.Uni}.
      */
-    @WithName("mutiny")
+    @WithName("use-reactive")
     Optional<Boolean> supportMutiny();
 
     /**
      * Defines with SmallRye Mutiny enabled if methods should return {@link jakarta.ws.rs.core.Response},
      * {@link org.jboss.resteasy.reactive.RestResponse} or a model. By default, it returns the model in the specification.
      */
-    @WithName("mutiny.return-response")
+    @WithName("use-reactive.return-response")
     Optional<String> mutinyReturnResponse();
 
     /**
      * Handles the return type for each operation, depending on the configuration.
      * The following cases are supported:
      * <p>
-     * 1. If {@code mutiny} is enabled and the operation ID is specified to return {@code Multi}:
+     * 1. If {@code use-reactive} is enabled and the operation ID is specified to return {@code Multi}:
      * - The return type will be wrapped in {@link io.smallrye.mutiny.Multi}.
-     * - If {@code mutiny.return-response} is enabled, the return type will be
+     * - If {@code use-reactive.return-response} is enabled, the return type will be
      * {@link io.smallrye.mutiny.Multi<jakarta.ws.rs.core.Response>}.
      * - If the operation has a void return type, it will return {@link io.smallrye.mutiny.Multi<jakarta.ws.rs.core.Response>}.
-     * - If {@code mutiny.return-response} is set to {@code RestResponse}, the return type will be
+     * - If {@code use-reactive.return-response} is set to {@code RestResponse}, the return type will be
      * {@link io.smallrye.mutiny.Multi<org.jboss.resteasy.reactive.RestResponse<returnType>>}.
      * - If the operation has a void return type, it will return
      * {@link io.smallrye.mutiny.Multi<org.jboss.resteasy.reactive.RestResponse<java.lang.Void>>}.
      * - Otherwise, it will return {@link io.smallrye.mutiny.Multi<returnType>}.
      * <p>
-     * 2. If {@code mutiny} is enabled and the operation ID is specified to return {@code Uni}:
+     * 2. If {@code use-reactive} is enabled and the operation ID is specified to return {@code Uni}:
      * - The return type will be wrapped in {@link io.smallrye.mutiny.Uni}.
-     * - If {@code mutiny.return-response} is enabled, the return type will be
+     * - If {@code use-reactive.return-response} is enabled, the return type will be
      * {@link io.smallrye.mutiny.Uni<jakarta.ws.rs.core.Response>}.
      * - If the operation has a void return type, it will return {@link io.smallrye.mutiny.Uni<jakarta.ws.rs.core.Response>}.
-     * - If {@code mutiny.return-response} is set to {@code RestResponse}, the return type will be
+     * - If {@code use-reactive.return-response} is set to {@code RestResponse}, the return type will be
      * {@link io.smallrye.mutiny.Uni<org.jboss.resteasy.reactive.RestResponse<returnType>>}.
      * - If the operation has a void return type, it will return
      * {@link io.smallrye.mutiny.Uni<org.jboss.resteasy.reactive.RestResponse<java.lang.Void>>}.
      * - Otherwise, it will return {@link io.smallrye.mutiny.Uni<returnType>}.
      * <p>
-     * 3. If {@code mutiny} is enabled but no specific operation ID is configured for {@code Multi} or {@code Uni}:
+     * 3. If {@code use-reactive} is enabled but no specific operation ID is configured for {@code Multi} or {@code Uni}:
      * - The return type defaults to {@code Uni}.
-     * - If {@code mutiny.return-response} is enabled, the return type will be
+     * - If {@code use-reactive.return-response} is enabled, the return type will be
      * {@link io.smallrye.mutiny.Uni<jakarta.ws.rs.core.Response>}.
      * - If the operation has a void return type, it will return {@link io.smallrye.mutiny.Uni<jakarta.ws.rs.core.Response>}.
-     * - If {@code mutiny.return-response} is set to {@code RestResponse}, the return type will be
+     * - If {@code use-reactive.return-response} is set to {@code RestResponse}, the return type will be
      * {@link io.smallrye.mutiny.Uni<org.jboss.resteasy.reactive.RestResponse<returnType>>}.
      * - If the operation has a void return type, it will return
      * {@link io.smallrye.mutiny.Uni<org.jboss.resteasy.reactive.RestResponse<java.lang.Void>>}.
      * - Otherwise, it will return {@link io.smallrye.mutiny.Uni<returnType>}`.
      */
-    @WithName("mutiny.operation-ids")
+    @WithName("use-reactive.operation-ids")
     Map<String, String> mutinyMultiOperationIds();
 
     /**

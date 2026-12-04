@@ -41,9 +41,9 @@ import io.quarkus.deployment.CodeGenContext;
  * The provider respects the following configuration properties:
  * </p>
  * <ul>
- * <li>{@code quarkus.openapi-generator.codegen.gav-scanning} - Enable/disable GAV scanning</li>
- * <li>{@code quarkus.openapi-generator.codegen.artifact-id-filter} - Regex pattern for artifact ID filtering</li>
- * <li>{@code quarkus.openapi-generator.codegen.exclude-gavs} - List of GAV coordinates to exclude
+ * <li>{@code quarkus.openapi-generator.client.gav-scanning} - Enable/disable GAV scanning</li>
+ * <li>{@code quarkus.openapi-generator.client.artifact-id-filter} - Regex pattern for artifact ID filtering</li>
+ * <li>{@code quarkus.openapi-generator.client.exclude-gavs} - List of GAV coordinates to exclude
  * (format: groupId:artifactId:classifier)</li>
  * </ul>
  *
@@ -51,9 +51,9 @@ import io.quarkus.deployment.CodeGenContext;
  *
  * <pre>
  * # application.properties
- * quarkus.openapi-generator.codegen.gav-scanning=true
- * quarkus.openapi-generator.codegen.artifact-id-filter=.*api.*
- * quarkus.openapi-generator.codegen.exclude-gavs=com.example:old-api
+ * quarkus.openapi-generator.client.gav-scanning=true
+ * quarkus.openapi-generator.client.artifact-id-filter=.*api.*
+ * quarkus.openapi-generator.client.exclude-gavs=com.example:old-api
  * </pre>
  *
  * @see AbstractGAVCoordinateOpenApiSpecInputProvider
