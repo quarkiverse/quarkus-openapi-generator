@@ -1,0 +1,30 @@
+The generated clients run on Quarkus REST Client. Add `quarkus-rest-client-jackson` to your project's `pom.xml` file:
+
+[source,xml]
+----
+<dependency>
+  <groupId>io.quarkus</groupId>
+  <artifactId>quarkus-rest-client-jackson</artifactId>
+</dependency>
+----
+
+The Quarkus REST Client has the following requirements for the generated interfaces:
+
+* The client must not declare multiple media types with `@Consumes`. See xref:client.adoc#preferred-content-type[Preferred Content Type].
+* You might need to implement a `ParamConverter` for each complex type.
+
+If your project still uses a `quarkus-resteasy-client-*` dependency, follow the xref:migration-2.x-to-3.0.adoc#rest-stack-client[migration guide].
+
+== Using a provided Jackson dependency
+
+In some scenarios, such as building Quarkus extensions (e.g., Keycloak extensions), the Jackson dependency is already provided by the hosting runtime.
+In these cases, declaring `quarkus-rest-client-jackson` as a direct dependency can result in conflicts.
+
+You can set the `provided-jackson-dependency` configuration property to `true` to skip the validation that checks for the presence of the Jackson capability:
+
+[source,properties]
+----
+quarkus.openapi-generator.client.provided-jackson-dependency=true
+----
+
+WARNING: When using this option, you are responsible for ensuring that the required Jackson dependencies are available at runtime.

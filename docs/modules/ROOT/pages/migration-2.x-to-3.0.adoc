@@ -13,6 +13,7 @@ Upgrade your application to Quarkus 4 before you upgrade these extensions. See t
 
 == REST stack
 
+[[rest-stack-client]]
 === Client
 
 The generated clients run on Quarkus REST Client. Add `quarkus-rest-client-jackson` to your project, and remove any RESTEasy Classic client dependency, such as `quarkus-resteasy-client` or `quarkus-resteasy-client-jackson`:
@@ -27,7 +28,7 @@ The generated clients run on Quarkus REST Client. Add `quarkus-rest-client-jacks
 
 If you provide Jackson in another way, set `quarkus.openapi-generator.client.provided-jackson-dependency=true`.
 
-See the https://quarkus.io/guides/rest-migration[Quarkus REST migration guide] for the changes in your own code.
+See the https://quarkus.io/guides/rest-migration[Quarkus REST migration guide] and https://github.com/quarkiverse/quarkus-openapi-generator/issues/1782[#1782] for the changes in your own code.
 
 === Server
 

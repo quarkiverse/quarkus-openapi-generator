@@ -1,4 +1,4 @@
-When using RESTEasy Reactive, MicroProfile REST Client interfaces do not support multiple values in the `@Consumes` annotation.
+Quarkus REST Client interfaces do not support multiple values in the `@Consumes` annotation.
 If an OpenAPI operation defines multiple request body media types, the generator will produce an annotation like:
 
 [source,java]

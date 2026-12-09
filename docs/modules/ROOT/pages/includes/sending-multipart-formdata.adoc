@@ -2,17 +2,7 @@
 The rest client also supports request with mime-type multipart/form-data and, if the schema of the request body is known in advance, we can also automatically generate the models of the request
 bodies.
 
-NOTE: RESTEasy Reactive supports multipart/form-data https://quarkus.io/guides/rest-client-reactive#multipart[out of the box]. Thus, no additional dependency is required.
-
-If you're using RESTEasy Classic, you need to add the following additional dependency to your `pom.xml`:
-
-[source ,xml]
-----
-<dependency>
-  <groupId>io.quarkus</groupId>
-  <artifactId>quarkus-resteasy-multipart</artifactId>
-</dependency>
-----
+NOTE: The Quarkus REST Client supports multipart/form-data https://quarkus.io/guides/rest-client#multipart[out of the box]. Thus, no additional dependency is required.
 
 For any multipart/form-data operation a model for the request body will be generated. Each part of the multipart is a field in this model that is annotated with the following annotations:
 
@@ -42,23 +32,7 @@ public class MultipartBody {
 }
 ----
 
-Then in the client, when using RESTEasy Classic, the `org.jboss.resteasy.annotations.providers.multipart.MultipartForm` annotation is added in front of the multipart parameter:
-
-[source,java]
-----
-@Path("/echo")
-@RegisterRestClient(baseUri="http://my.endpoint.com/api/v1", configKey="multipart-requests_yml")
-public interface MultipartService {
-
-    @POST
-    @Consumes(MediaType.MULTIPART_FORM_DATA)
-    @Produces(MediaType.TEXT_PLAIN)
-    String sendMultipartData(@MultipartForm MultipartBody data);
-
-}
-----
-
-When using RESTEasy Reactive, the `jakarta.ws.rs.BeanParam` annotation is added in front of the multipart parameter by default:
+Then in the client, the `jakarta.ws.rs.BeanParam` annotation is added in front of the multipart parameter by default:
 
 [source,java]
 ----
@@ -90,14 +64,9 @@ public interface MultipartService {
 }
 ----
 
-See https://quarkus.io/guides/rest-client-multipart[Quarkus - Using the REST Client with Multipart] and
-the https://docs.jboss.org/resteasy/docs/4.7.5.Final/userguide/html_single/index.html[RESTEasy JAX-RS specifications] for more details.
+See https://quarkus.io/guides/rest-client#multipart[Quarkus - Using the REST Client: Multipart] for more details.
 
-[IMPORTANT]
-====
-* `MultipartForm` is deprecated when using RESTEasy Reactive.
-* The `ClientMultipartForm` option is only available for RESTEasy Reactive clients and must be enabled explicitly with `resteasy-reactive-client-form=true`.
-====
+IMPORTANT: The `ClientMultipartForm` option must be enabled explicitly with `resteasy-reactive-client-form=true`.
 
 `baseURI` value of `RegisterRestClient` annotation is extracted from the `servers` section of the file, if present. If not, it will be left empty and it is expected you set up the uri to be used in your configuration.
 
@@ -168,6 +137,6 @@ The https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#spe
 * If the property is complex, or an array of complex values, the default Content-Type is `application/json`
 * If the property is a `type: string` with `format: binary` or `format: base64` (aka a file object), the default Content-Type is `application/octet-stream`
 
-A different content-type may be defined in your api spec, but this is not yet supported in the code generation. Also, this "annotation-oriented" approach of RestEasy (i.e. using `@MultipartForm` to
+A different content-type may be defined in your api spec, but this is not yet supported in the code generation. Also, this "annotation-oriented" approach (i.e. using a `@BeanParam` POJO to
 denote the multipart body parameter) does not seem to properly support the unmarshalling of arrays of the same type (e.g. array of files), in these cases it uses Content-Type equal
 to `application/json`.

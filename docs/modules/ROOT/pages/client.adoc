@@ -14,10 +14,15 @@ include::./includes/getting-started.adoc[leveloffset=+1, opts=optional]
 
 NOTE: For using both Client and Server generators together, see xref:server.adoc#using-client-and-server-together[Using Client and Server Generators Together].
 
-[[resteasy-support]]
-== RESTEasy Reactive and Classic support
+[[dependencies]]
+== Dependencies
 
-include::./includes/resteasy-support.adoc[leveloffset=+1, opts=optional]
+include::./includes/dependencies.adoc[leveloffset=+1, opts=optional]
+
+[[reactive-support]]
+== Reactive Return Types
+
+include::./includes/reactive-support.adoc[leveloffset=+1, opts=optional]
 
 [[returning-response-objects]]
 == Returning `Response` objects
