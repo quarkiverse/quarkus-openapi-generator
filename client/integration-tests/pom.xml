@@ -50,6 +50,7 @@
     <module>suffix-prefix</module>
     <module>type-mapping</module>
     <module>config-key</module>
+    <module>deprecated-keys</module>
     <module>github</module>
     <module>without-oidc</module>
     <module>serializable-model</module>

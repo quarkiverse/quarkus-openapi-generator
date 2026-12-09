@@ -23,7 +23,8 @@ import io.smallrye.config.ConfigValue;
  * <li>Hiding the deprecated names from the configuration property names and exposing the new names instead, so the
  * configuration mappings only need to know the new names and no "unrecognized configuration key" is reported for the
  * deprecated ones.</li>
- * <li>Logging one deprecation warning per deprecated key in use, naming its replacement.</li>
+ * <li>Logging one deprecation warning per deprecated key in use, naming its replacement, even when the configuration is
+ * built several times in the same phase.</li>
  * <li>Logging a warning when both the deprecated and the new key are set with different values.</li>
  * </ul>
  * Implementations must be annotated with {@code @Priority(Priorities.LIBRARY + 600)}, as the annotation is not inherited.
@@ -34,6 +35,12 @@ public abstract class DeprecatedKeysConfigSourceInterceptor implements ConfigSou
 
     private static final Logger LOGGER = Logger.getLogger(DeprecatedKeysConfigSourceInterceptor.class);
     private static final String ENV_CONFIG_SOURCE_NAME = "EnvConfigSource";
+
+    /**
+     * Quarkus can build the configuration several times in the same phase, each time with a new interceptor instance, so
+     * the messages already logged are shared across instances.
+     */
+    private static final Set<String> LOGGED_MESSAGES = ConcurrentHashMap.newKeySet();
 
     private final Set<String> loggedKeys = ConcurrentHashMap.newKeySet();
 
@@ -109,6 +116,8 @@ public abstract class DeprecatedKeysConfigSourceInterceptor implements ConfigSou
     }
 
     protected void warn(final String message) {
-        LOGGER.warn(message);
+        if (LOGGED_MESSAGES.add(message)) {
+            LOGGER.warn(message);
+        }
     }
 }

@@ -186,6 +186,8 @@ Replace the prefix `quarkus.openapi.generator.server` with `quarkus.openapi-gene
 |`quarkus.openapi-generator.server.use-builders`
 |===
 
+NOTE: In 2.x, `use-builder` was ignored and builders were always generated. In 3.0.0 its value is applied, so `use-builder=false` now turns builders off. To keep generating builders, remove the property or set `quarkus.openapi-generator.server.use-builders=true`.
+
 ==== Removed keys
 
 The keys without the `server` segment were deprecated in 2.x and are no longer supported in 3.0.0. Use the new key with the `server` segment:
