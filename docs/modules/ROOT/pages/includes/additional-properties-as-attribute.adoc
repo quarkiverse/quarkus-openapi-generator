@@ -9,7 +9,7 @@ If you want to use composition instead inheritance and serialize/deserialize wit
 To map `additionalProperties` as attribute, add the following entry to your properties file. In this example, our spec file is in `src/main/openapi/petstore.json`:
 
 ----
-quarkus.openapi-generator.codegen.spec.petstore_json.additional-properties-as-attribute=true
+quarkus.openapi-generator.client.spec.petstore_json.additional-properties-as-attribute=true
 ----
 
 This configuration implies that all models using `additionalProperties` will be mapped using a `java.util.Map` as composition.

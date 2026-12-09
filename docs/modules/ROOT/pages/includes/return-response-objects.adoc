@@ -8,7 +8,7 @@ You can set `return-response` **globally** to apply it to all your OpenAPI speci
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.return-response=true
+quarkus.openapi-generator.client.return-response=true
 ----
 
 == Per-spec configuration
@@ -17,7 +17,7 @@ Given you want to return `jakarta.ws.rs.core.Response` for the `my-openapi.yaml`
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.my_openapi_yaml.return-response=true
+quarkus.openapi-generator.client.spec.my_openapi_yaml.return-response=true
 ----
 
 If you want to return `org.jboss.resteasy.reactive.RestResponse` in _all_ cases instead, you can set the `return-response` property to `RestResponse`.
@@ -28,5 +28,5 @@ Given you want to return `org.jboss.resteasy.reactive.RestResponse` for the `my-
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.my_openapi_yaml.return-response=RestResponse
+quarkus.openapi-generator.client.spec.my_openapi_yaml.return-response=RestResponse
 ----

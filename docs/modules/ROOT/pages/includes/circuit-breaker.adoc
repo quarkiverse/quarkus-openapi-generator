@@ -66,7 +66,7 @@ Assuming your Open API spec file is in `src/main/openapi/simple-openapi.json`, a
 [source ,properties]
 ----
 # Note that the file name must have only alphabetic characters or underscores (_).
-quarkus.openapi-generator.codegen.spec.simple_openapi_json.base-package=org.acme.openapi.simple
+quarkus.openapi-generator.client.spec.simple_openapi_json.base-package=org.acme.openapi.simple
 # Enables the CircuitBreaker extension for the byeGet method from the DefaultApi class
 org.acme.openapi.simple.api.DefaultApi/byeGet/CircuitBreaker/enabled=true
 ----

@@ -18,26 +18,26 @@ Apicurio can generate from entry specs that use relative `$ref` values across mu
 
 [source,properties]
 ----
-quarkus.openapi.generator.server.use=apicurio
-quarkus.openapi.generator.server.input-base-dir=src/main/resources/openapi
-quarkus.openapi.generator.server.spec=module1.yaml
+quarkus.openapi-generator.server.use=apicurio
+quarkus.openapi-generator.server.input-base-dir=src/main/resources/openapi
+quarkus.openapi-generator.server.spec=module1.yaml
 ----
 
 You can also generate multiple server stubs in one build:
 
 [source,properties]
 ----
-quarkus.openapi.generator.server.use=apicurio
-quarkus.openapi.generator.server.spec.petstore_openapi_json.base-package=org.acme.api.petstore
-quarkus.openapi.generator.server.spec.simple_server_yaml.base-package=org.acme.api.animals
+quarkus.openapi-generator.server.use=apicurio
+quarkus.openapi-generator.server.spec.petstore_openapi_json.base-package=org.acme.api.petstore
+quarkus.openapi-generator.server.spec.simple_server_yaml.base-package=org.acme.api.animals
 ----
 
 [TIP]
 ====
-Any OpenAPI specification files in the input base directory that are not explicitly configured under `server.spec.<id>.*` are automatically discovered and generated using default values (e.g., `base-package=org.acme`, `use-builders=true`). To exclude files from auto-discovery (such as shared reference files like `common-spec.yaml`), use the `quarkus.openapi.generator.server.exclude` property.
+Any OpenAPI specification files in the input base directory that are not explicitly configured under `server.spec.<id>.*` are automatically discovered and generated using default values (e.g., `base-package=org.acme`, `use-builders=true`). To exclude files from auto-discovery (such as shared reference files like `common-spec.yaml`), use the `quarkus.openapi-generator.server.exclude` property.
 ====
 
-As with OpenAPITools, the identifier may also be an alias when you set `quarkus.openapi.generator.server.spec.<id>.spec=<file>` and, optionally, `quarkus.openapi.generator.server.spec.<id>.input-base-dir=<dir>`.
+As with OpenAPITools, the identifier may also be an alias when you set `quarkus.openapi-generator.server.spec.<id>.spec=<file>` and, optionally, `quarkus.openapi-generator.server.spec.<id>.input-base-dir=<dir>`.
 
 [[keep-local-refs]]
 == Local references in YAML specifications
@@ -49,9 +49,9 @@ Set the `keep-local-refs` property to `true` to keep the local references and ge
 [source,properties]
 ----
 # all specifications
-quarkus.openapi.generator.server.keep-local-refs=true
+quarkus.openapi-generator.server.keep-local-refs=true
 # a single specification
-quarkus.openapi.generator.server.spec.simple_server_yaml.keep-local-refs=true
+quarkus.openapi-generator.server.spec.simple_server_yaml.keep-local-refs=true
 ----
 
 [cols="1,1,1"]
@@ -295,13 +295,13 @@ The extension value will be automatically injected into the spec before code gen
 [cols="1,3",options="header"]
 |===
 | Property
-| `quarkus.openapi.generator.server.operation-ids."<operationId>".return-type`
+| `quarkus.openapi-generator.server.operation-ids."<operationId>".return-type`
 |===
 
 .Example `application.properties`:
 [source,properties]
 ----
-quarkus.openapi.generator.server.operation-ids."getCartIds".return-type=io.smallrye.mutiny.Multi<String>
+quarkus.openapi-generator.server.operation-ids."getCartIds".return-type=io.smallrye.mutiny.Multi<String>
 ----
 
 This is equivalent to manually placing `x-codegen-returnType` on every response media type of the `getCartIds` operation in the spec.
@@ -594,7 +594,7 @@ You must define the fully qualified class name in the OpenAPI schema using the `
       "MySchema": {
         "type": "object",
         "x-codegen-type": "bean",
-        "x-codegen-extendsClass": "io.quarkus.openapi.generator.server.AbstractSchema",
+        "x-codegen-extendsClass": "io.quarkus.openapi-generator.server.AbstractSchema",
         "properties": {
           "name": {
             "type": "string"
@@ -613,7 +613,7 @@ You must define the fully qualified class name in the OpenAPI schema using the `
 
 [source,java]
 ----
-package io.quarkus.openapi.generator.server;
+package io.quarkus.openapi-generator.server;
 
 public class AbstractSchema {
 }

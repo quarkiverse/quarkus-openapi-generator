@@ -1,0 +1,25 @@
+---
+openapi: 3.0.3
+info:
+  title: Deprecated keys API
+  version: "1.0"
+paths:
+  /hello:
+    get:
+      tags:
+        - Hello
+      operationId: hello
+      security:
+        - basic_auth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+components:
+  securitySchemes:
+    basic_auth:
+      type: http
+      scheme: basic

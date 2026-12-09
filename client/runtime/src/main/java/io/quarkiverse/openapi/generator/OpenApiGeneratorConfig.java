@@ -6,7 +6,7 @@ import java.util.Optional;
 import io.quarkus.runtime.annotations.ConfigPhase;
 import io.quarkus.runtime.annotations.ConfigRoot;
 import io.smallrye.config.ConfigMapping;
-import io.smallrye.config.WithParentName;
+import io.smallrye.config.WithName;
 import io.smallrye.config.common.utils.StringUtil;
 
 /**
@@ -16,16 +16,16 @@ import io.smallrye.config.common.utils.StringUtil;
 @ConfigRoot(phase = ConfigPhase.RUN_TIME)
 public interface OpenApiGeneratorConfig {
 
-    String RUNTIME_TIME_CONFIG_PREFIX = "openapi-generator";
+    String RUNTIME_TIME_CONFIG_PREFIX = "openapi-generator.client";
 
     /**
      * Configurations of the individual OpenApi spec definitions, i.e. the provided files.
      * <p>
      * The key must be any of the sanitized names of the OpenApi definition files.
      * For example, a file named petstore.json is sanitized into the name petstore_json, and thus the specific
-     * configurations this file must start with the prefix quarkus.openapi-generator.petstore_json
+     * configurations of this file must start with the prefix quarkus.openapi-generator.client.spec.petstore_json
      */
-    @WithParentName
+    @WithName("spec")
     Map<String, SpecItemConfig> itemConfigs();
 
     default Optional<SpecItemConfig> getItemConfig(String specItem) {

@@ -18,7 +18,7 @@ public class QuarkusOpenAPIGeneratorServerCodestartsTest {
         codestartTest
                 .assertThatGeneratedFile(QuarkusCodestartCatalog.Language.JAVA, "src/main/resources/application.properties")
                 .content()
-                .contains("quarkus.openapi.generator.spec=openapi.yml");
+                .contains("quarkus.openapi-generator.server.spec=openapi.yml");
         codestartTest
                 .assertThatGeneratedFile(QuarkusCodestartCatalog.Language.JAVA, "src/main/resources/openapi/openapi.yml")
                 .content()

@@ -18,7 +18,7 @@ public interface SpecItemConfig {
      * definition file.
      * <p>
      * For example, given a file named petstore.json, the following prefix must be used to configure the authentication
-     * related information quarkus.openapi-generator.petstore_json.auth
+     * related information quarkus.openapi-generator.client.spec.petstore_json.auth
      *
      * @see AuthsConfig
      */

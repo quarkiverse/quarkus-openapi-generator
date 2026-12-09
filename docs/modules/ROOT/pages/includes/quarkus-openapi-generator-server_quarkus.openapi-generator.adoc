@@ -1,0 +1,294 @@
+[.configuration-legend]
+icon:lock[title=Fixed at build time] Configuration property fixed at build time - All other configuration properties are overridable at runtime
+[.configuration-reference.searchable, cols="80,.^10,.^10"]
+|===
+
+h|[.header-title]##Configuration property##
+h|Type
+h|Default
+
+a|icon:lock[title=Fixed at build time] [[quarkus-openapi-generator-server_quarkus-openapi-generator-server-use]] [.property-path]##link:#quarkus-openapi-generator-server_quarkus-openapi-generator-server-use[`+++quarkus.openapi-generator.server.use+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.openapi-generator.server.use+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The generator to be used for generating the server code.
+
+Possible values are: `apicurio` or `openapitools`.
+
+By default, is `apicurio`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OPENAPI_GENERATOR_SERVER_USE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OPENAPI_GENERATOR_SERVER_USE+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++apicurio+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-openapi-generator-server_quarkus-openapi-generator-server-spec]] [.property-path]##link:#quarkus-openapi-generator-server_quarkus-openapi-generator-server-spec[`+++quarkus.openapi-generator.server.spec+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.openapi-generator.server.spec+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The OpenAPI specification filename.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OPENAPI_GENERATOR_SERVER_SPEC+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OPENAPI_GENERATOR_SERVER_SPEC+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-openapi-generator-server_quarkus-openapi-generator-server-input-base-dir]] [.property-path]##link:#quarkus-openapi-generator-server_quarkus-openapi-generator-server-input-base-dir[`+++quarkus.openapi-generator.server.input-base-dir+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.openapi-generator.server.input-base-dir+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The input base dir where the OpenAPI specification is.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OPENAPI_GENERATOR_SERVER_INPUT_BASE_DIR+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OPENAPI_GENERATOR_SERVER_INPUT_BASE_DIR+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++src/main/resources/openapi+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-openapi-generator-server_quarkus-openapi-generator-server-use-reactive]] [.property-path]##link:#quarkus-openapi-generator-server_quarkus-openapi-generator-server-use-reactive[`+++quarkus.openapi-generator.server.use-reactive+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.openapi-generator.server.use-reactive+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether it must generate with reactive code.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OPENAPI_GENERATOR_SERVER_USE_REACTIVE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OPENAPI_GENERATOR_SERVER_USE_REACTIVE+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-openapi-generator-server_quarkus-openapi-generator-server-use-builders]] [.property-path]##link:#quarkus-openapi-generator-server_quarkus-openapi-generator-server-use-builders[`+++quarkus.openapi-generator.server.use-builders+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.openapi-generator.server.use-builders+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether it must generate builders for properties.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OPENAPI_GENERATOR_SERVER_USE_BUILDERS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OPENAPI_GENERATOR_SERVER_USE_BUILDERS+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-openapi-generator-server_quarkus-openapi-generator-server-base-package]] [.property-path]##link:#quarkus-openapi-generator-server_quarkus-openapi-generator-server-base-package[`+++quarkus.openapi-generator.server.base-package+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.openapi-generator.server.base-package+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The base package to be used to generated sources.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OPENAPI_GENERATOR_SERVER_BASE_PACKAGE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OPENAPI_GENERATOR_SERVER_BASE_PACKAGE+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++org.acme+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-openapi-generator-server_quarkus-openapi-generator-server-use-bean-validation]] [.property-path]##link:#quarkus-openapi-generator-server_quarkus-openapi-generator-server-use-bean-validation[`+++quarkus.openapi-generator.server.use-bean-validation+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.openapi-generator.server.use-bean-validation+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether it must generate resources and beans using bean validation (JSR-303).
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OPENAPI_GENERATOR_SERVER_USE_BEAN_VALIDATION+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OPENAPI_GENERATOR_SERVER_USE_BEAN_VALIDATION+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-openapi-generator-server_quarkus-openapi-generator-server-use-rest-response]] [.property-path]##link:#quarkus-openapi-generator-server_quarkus-openapi-generator-server-use-rest-response[`+++quarkus.openapi-generator.server.use-rest-response+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.openapi-generator.server.use-rest-response+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the generated server methods should use `org.jboss.resteasy.reactive.RestResponse<T>` as the return type for single-response endpoints. When enabled, methods return `RestResponse<Model>` (or `Uni<RestResponse<Model>>` in reactive mode), allowing implementors to control the HTTP response status code (e.g. 201 Created). Streaming endpoints are out of scope for this flag. This property only applies when using the `openapitools` code generator (i.e. when `quarkus.openapi-generator.server.use` is set to `openapitools`). By default this is `false`, preserving backward-compatible return types.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OPENAPI_GENERATOR_SERVER_USE_REST_RESPONSE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OPENAPI_GENERATOR_SERVER_USE_REST_RESPONSE+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-openapi-generator-server_quarkus-openapi-generator-server-keep-local-refs]] [.property-path]##link:#quarkus-openapi-generator-server_quarkus-openapi-generator-server-keep-local-refs[`+++quarkus.openapi-generator.server.keep-local-refs+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.openapi-generator.server.keep-local-refs+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether local references (`++#++/components/...`) of YAML specifications must be kept instead of being inlined before generating the code.
+
+By default, YAML specifications are fully resolved, so responses and request bodies that reference a model are generated as `jakarta.ws.rs.core.Response` and `java.io.InputStream`. When enabled, they are generated with the model types instead, such as `List<Model>`, `Model` and `Model data`.
+
+It can also be set per specification with `quarkus.openapi-generator.server.spec.<id>.keep-local-refs`.
+
+Only applied for `apicurio` generator.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OPENAPI_GENERATOR_SERVER_KEEP_LOCAL_REFS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OPENAPI_GENERATOR_SERVER_KEEP_LOCAL_REFS+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-openapi-generator-server_quarkus-openapi-generator-server-skip-if-unchanged]] [.property-path]##link:#quarkus-openapi-generator-server_quarkus-openapi-generator-server-skip-if-unchanged[`+++quarkus.openapi-generator.server.skip-if-unchanged+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.openapi-generator.server.skip-if-unchanged+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether to skip generation when the persisted fingerprint of the OpenAPI specification and relevant generation configuration matches the previous run.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OPENAPI_GENERATOR_SERVER_SKIP_IF_UNCHANGED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OPENAPI_GENERATOR_SERVER_SKIP_IF_UNCHANGED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-openapi-generator-server_quarkus-openapi-generator-server-include]] [.property-path]##link:#quarkus-openapi-generator-server_quarkus-openapi-generator-server-include[`+++quarkus.openapi-generator.server.include+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.openapi-generator.server.include+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+List of OpenAPI file names to include for code generation. When set, only the listed files are processed by the auto-discovery mechanism.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OPENAPI_GENERATOR_SERVER_INCLUDE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OPENAPI_GENERATOR_SERVER_INCLUDE+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-openapi-generator-server_quarkus-openapi-generator-server-exclude]] [.property-path]##link:#quarkus-openapi-generator-server_quarkus-openapi-generator-server-exclude[`+++quarkus.openapi-generator.server.exclude+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.openapi-generator.server.exclude+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+List of OpenAPI file names to exclude from code generation. When set, the listed files are skipped by the auto-discovery mechanism. This is useful for excluding shared reference files (e.g., `common-spec.yaml`) that are not standalone specifications.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OPENAPI_GENERATOR_SERVER_EXCLUDE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OPENAPI_GENERATOR_SERVER_EXCLUDE+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-openapi-generator-server_quarkus-openapi-generator-server-operation-ids-operation-ids-return-type]] [.property-path]##link:#quarkus-openapi-generator-server_quarkus-openapi-generator-server-operation-ids-operation-ids-return-type[`+++quarkus.openapi-generator.server.operation-ids."operation-ids".return-type+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.openapi-generator.server.operation-ids."operation-ids".return-type+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The name of the method parameter that should be used to return the response from the operation.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OPENAPI_GENERATOR_SERVER_OPERATION_IDS__OPERATION_IDS__RETURN_TYPE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OPENAPI_GENERATOR_SERVER_OPERATION_IDS__OPERATION_IDS__RETURN_TYPE+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|required icon:exclamation-circle[title=Configuration property is required]
+
+|===
+

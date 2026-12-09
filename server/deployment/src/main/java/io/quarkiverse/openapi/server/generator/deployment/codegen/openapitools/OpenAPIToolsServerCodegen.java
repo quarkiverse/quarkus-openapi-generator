@@ -55,7 +55,7 @@ public class OpenAPIToolsServerCodegen implements CodeGenProvider {
 
             OpenApiGeneratorOptions options = new OpenApiGeneratorOptions(
                     getClass(),
-                    CodegenConfig.CODEGEN_TIME_CONFIG_PREFIX,
+                    CodegenConfig.CODEGEN_SERVER_PREFIX,
                     context.config(),
                     openAPIFile.toPath(),
                     StringUtil.replaceNonAlphanumericByUnderscores(openAPIFile.getName()),
@@ -124,7 +124,7 @@ public class OpenAPIToolsServerCodegen implements CodeGenProvider {
         if (!hibernateValidatorCapabilityIsPresent) {
             throw new IllegalStateException(
                     "The extension io.quarkus:quarkus-hibernate-validator is required when the property "
-                            + "quarkus.openapi.generator.server.use-bean-validation is set to true.");
+                            + "quarkus.openapi-generator.server.use-bean-validation is set to true.");
         }
 
         return true;

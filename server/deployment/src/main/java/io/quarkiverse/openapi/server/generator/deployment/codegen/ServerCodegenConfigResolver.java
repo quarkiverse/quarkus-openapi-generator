@@ -34,7 +34,7 @@ public class ServerCodegenConfigResolver {
             "use-bean-validation");
 
     public boolean hasConfiguration(Config config) {
-        return getLegacySpec(config).isPresent() || !getConfiguredSpecIds(config).isEmpty();
+        return getServerSpec(config).isPresent() || !getConfiguredSpecIds(config).isEmpty();
     }
 
     public boolean hasConfiguration(Path sourceDir, Config config) {
@@ -69,9 +69,9 @@ public class ServerCodegenConfigResolver {
             return specs;
         }
 
-        Optional<String> legacySpec = getLegacySpec(config);
-        if (legacySpec.isPresent()) {
-            return List.of(resolveLegacySpec(sourceDir, config, legacySpec.get()));
+        Optional<String> serverSpec = getServerSpec(config);
+        if (serverSpec.isPresent()) {
+            return List.of(resolveServerSpec(sourceDir, config, serverSpec.get()));
         }
 
         if (Files.isDirectory(inputBaseDir)) {
@@ -110,7 +110,7 @@ public class ServerCodegenConfigResolver {
         return specs;
     }
 
-    private ServerCodegenSpec resolveLegacySpec(Path sourceDir, Config config, String spec) throws CodeGenException {
+    private ServerCodegenSpec resolveServerSpec(Path sourceDir, Config config, String spec) throws CodeGenException {
         Path inputBaseDir = resolveInputBaseDir(sourceDir, Optional.empty(), config);
         validateOpenApiDir(inputBaseDir);
 
@@ -152,10 +152,8 @@ public class ServerCodegenConfigResolver {
         Optional<T> specValue = specId == null
                 ? Optional.empty()
                 : config.getOptionalValue(getSpecProperty(specId, propertyName), propertyType);
-        return specValue.or(() -> getLegacyProperty(propertyName)
-                .flatMap(property -> config.getOptionalValue(property, propertyType)))
-                .or(() -> getServerProperty(propertyName)
-                        .flatMap(property -> config.getOptionalValue(property, propertyType)));
+        return specValue.or(() -> getServerProperty(propertyName)
+                .flatMap(property -> config.getOptionalValue(property, propertyType)));
     }
 
     private Set<String> getConfiguredSpecIds(Config config) {
@@ -177,14 +175,12 @@ public class ServerCodegenConfigResolver {
                 .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
-    private Optional<String> getLegacySpec(Config config) {
-        return config.getOptionalValue(CodegenConfig.getSpecPropertyName(), String.class)
-                .or(() -> config.getOptionalValue(CodegenConfig.getServerSpecPropertyName(), String.class));
+    private Optional<String> getServerSpec(Config config) {
+        return config.getOptionalValue(CodegenConfig.getServerSpecPropertyName(), String.class);
     }
 
     private Path resolveInputBaseDir(Path sourceDir, Optional<String> inputBaseDir, Config config) {
         return inputBaseDir
-                .or(() -> config.getOptionalValue(CodegenConfig.getInputBaseDirPropertyName(), String.class))
                 .or(() -> config.getOptionalValue(CodegenConfig.getServerInputBaseDirPropertyName(), String.class))
                 .map(baseDir -> resolveRelativeToModule(sourceDir, baseDir))
                 .orElseGet(() -> sourceDir.resolve(DEFAULT_DIR));
@@ -250,16 +246,6 @@ public class ServerCodegenConfigResolver {
 
     private static String getSpecProperty(String specId, String propertyName) {
         return SERVER_SPEC_PREFIX + specId + "." + propertyName;
-    }
-
-    private static Optional<String> getLegacyProperty(String propertyName) {
-        return switch (propertyName) {
-            case "base-package" -> Optional.of(CodegenConfig.getBasePackagePropertyName());
-            case "use-reactive" -> Optional.of(CodegenConfig.getCodegenReactive());
-            case "use-builders" -> Optional.of(CodegenConfig.getGenerateBuilders());
-            case "use-bean-validation" -> Optional.of(CodegenConfig.getUseBeanValidation());
-            default -> Optional.empty();
-        };
     }
 
     private static Optional<String> getServerProperty(String propertyName) {

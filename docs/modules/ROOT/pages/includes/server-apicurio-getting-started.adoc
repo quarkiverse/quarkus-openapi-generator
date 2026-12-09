@@ -47,7 +47,7 @@ To use the Apicurio (used by default) code generator, you need to configure your
 
 [source,properties]
 ----
-quarkus.openapi.generator.server.use=apicurio
+quarkus.openapi-generator.server.use=apicurio
 ----
 ====
 
@@ -55,7 +55,7 @@ Now, create the directory `openapi` under your `src/main/resources` path and add
 
 [source,properties]
 ----
-quarkus.openapi.generator.server.spec=petstore-openapi.json
+quarkus.openapi-generator.server.spec=petstore-openapi.json
 ----
 
 
@@ -64,21 +64,21 @@ IMPORTANT: it is relative to the project base directory. For example, if you hav
 
 [source,properties]
 ----
-quarkus.openapi.generator.server.input-base-dir=openapi-definitions
+quarkus.openapi-generator.server.input-base-dir=openapi-definitions
 ----
 
 If a base package name is not provided, it will be used the default `io.apicurio.api`. You can customize it with the following property:
 
 [source,properties]
 ----
-quarkus.openapi.generator.server.base-package=io.petstore
+quarkus.openapi-generator.server.base-package=io.petstore
 ----
 
 By default, the extension generates non-reactive code. If you would like to change it, you can do it as follows:
 
 [source,properties]
 ----
-quarkus.openapi.generator.server.use-reactive=true
+quarkus.openapi-generator.server.use-reactive=true
 ----
 
 Run `mvn compile` to generate your classes in `target/generated-sources/jaxrs` path:

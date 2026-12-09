@@ -21,7 +21,7 @@ import io.smallrye.config.SmallRyeConfigBuilder;
 class OpenApiGeneratorCodeGenSkipIfUnchangedTest {
 
     private static final String SPEC_YAML = "petstore.yaml";
-    private static final String CONFIG_PROPERTY = "quarkus.openapi-generator.codegen.skip-if-unchanged";
+    private static final String CONFIG_PROPERTY = "quarkus.openapi-generator.client.skip-if-unchanged";
 
     private static final String SPEC = """
             openapi: 3.0.1
@@ -132,8 +132,8 @@ class OpenApiGeneratorCodeGenSkipIfUnchangedTest {
 
         Config firstConfig = config(Map.of(
                 CONFIG_PROPERTY, "true",
-                "quarkus.openapi-generator.codegen.spec.petstore_yaml.config-key", "petstore",
-                "quarkus.openapi-generator.codegen.spec.petstore.additional-api-type-annotations", "@org.test.Foo"));
+                "quarkus.openapi-generator.client.spec.petstore_yaml.config-key", "petstore",
+                "quarkus.openapi-generator.client.spec.petstore.additional-api-type-annotations", "@org.test.Foo"));
 
         OpenApiGeneratorOptions firstOptions = new OpenApiGeneratorOptions(
                 getClass(),
@@ -148,8 +148,8 @@ class OpenApiGeneratorCodeGenSkipIfUnchangedTest {
 
         Config secondConfig = config(Map.of(
                 CONFIG_PROPERTY, "true",
-                "quarkus.openapi-generator.codegen.spec.petstore_yaml.config-key", "another",
-                "quarkus.openapi-generator.codegen.spec.another.additional-api-type-annotations", "@org.test.Foo"));
+                "quarkus.openapi-generator.client.spec.petstore_yaml.config-key", "another",
+                "quarkus.openapi-generator.client.spec.another.additional-api-type-annotations", "@org.test.Foo"));
 
         OpenApiGeneratorOptions secondOptions = new OpenApiGeneratorOptions(
                 getClass(),

@@ -4,5 +4,5 @@ To disable set `equals-hashcode` to false:
 
 [source,properties]
 ----
-quarkus.openapi-generator.codegen.spec.my_openapi_yaml.equals-hashcode=false
+quarkus.openapi-generator.client.spec.my_openapi_yaml.equals-hashcode=false
 ----
