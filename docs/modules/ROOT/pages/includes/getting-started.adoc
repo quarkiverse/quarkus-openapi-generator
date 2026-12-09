@@ -188,7 +188,6 @@ import jakarta.ws.rs.core.MediaType;
 
 import org.acme.openapi.api.PetApi;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
-import org.jboss.resteasy.annotations.jaxrs.PathParam;
 
 @Produces(MediaType.APPLICATION_JSON)
 @Path("/petstore")

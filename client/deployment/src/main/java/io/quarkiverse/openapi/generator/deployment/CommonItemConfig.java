@@ -151,17 +151,15 @@ public interface CommonItemConfig {
     Map<String, String> mutinyMultiOperationIds();
 
     /**
-     * Defines, whether the `PartFilename` ({@link org.jboss.resteasy.reactive.PartFilename} or
-     * {@link org.jboss.resteasy.annotations.providers.multipart.PartFilename}) annotation should be generated for
-     * MultipartForm POJOs. By setting to {@code false}, the annotation will not be generated.
+     * Defines, whether the `PartFilename` ({@link org.jboss.resteasy.reactive.PartFilename}) annotation should be
+     * generated for MultipartForm POJOs. By setting to {@code false}, the annotation will not be generated.
      */
     @WithName("generate-part-filename")
     Optional<Boolean> generatePartFilename();
 
     /**
      * Defines the filename for a part in case the `PartFilename` annotation
-     * ({@link org.jboss.resteasy.reactive.PartFilename} or
-     * {@link org.jboss.resteasy.annotations.providers.multipart.PartFilename}) is generated.
+     * ({@link org.jboss.resteasy.reactive.PartFilename}) is generated.
      * In case no value is set, the default one is `&lt;fieldName&gt;File` or `file`, depending on the
      * {@link CommonItemConfig#useFieldNameInPartFilename} configuration.
      */
@@ -170,8 +168,7 @@ public interface CommonItemConfig {
 
     /**
      * Defines, whether the filename should also include the property name in case the `PartFilename` annotation
-     * ({@link org.jboss.resteasy.reactive.PartFilename} or
-     * {@link org.jboss.resteasy.annotations.providers.multipart.PartFilename}) is generated.
+     * ({@link org.jboss.resteasy.reactive.PartFilename}) is generated.
      */
     @WithName("use-field-name-in-part-filename")
     Optional<Boolean> useFieldNameInPartFilename();
@@ -198,9 +195,8 @@ public interface CommonItemConfig {
     Optional<Boolean> registerRestClient();
 
     /**
-     * Use {@link org.jboss.resteasy.reactive.client.api.ClientMultipartForm} for multipart request bodies when generating
-     * RESTEasy Reactive clients. This avoids generating a multipart form POJO and lets callers build multipart payloads
-     * programmatically.
+     * Use {@link org.jboss.resteasy.reactive.client.api.ClientMultipartForm} for multipart request bodies. This avoids
+     * generating a multipart form POJO and lets callers build multipart payloads programmatically.
      */
     @WithName("resteasy-reactive-client-form")
     @WithDefault("false")
@@ -245,7 +241,7 @@ public interface CommonItemConfig {
     /**
      * Preferred content type to use when multiple content types are available in the `@Consumes` annotation.
      * When set, and the preferred content type is among the available content types, only that single type
-     * will be used in the `@Consumes` annotation. This is useful for RESTEasy Reactive clients that do not
+     * will be used in the `@Consumes` annotation. This is useful because Quarkus REST Client interfaces do not
      * support multiple `@Consumes` values.
      */
     @WithName("preferred-content-type")

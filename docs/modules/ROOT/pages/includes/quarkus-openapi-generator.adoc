@@ -336,7 +336,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Defines, whether the `PartFilename` (`org.jboss.resteasy.reactive.PartFilename` or `org.jboss.resteasy.annotations.providers.multipart.PartFilename`) annotation should be generated for MultipartForm POJOs. By setting to `false`, the annotation will not be generated.
+Defines, whether the `PartFilename` (`org.jboss.resteasy.reactive.PartFilename`) annotation should be generated for MultipartForm POJOs. By setting to `false`, the annotation will not be generated.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -357,7 +357,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Defines the filename for a part in case the `PartFilename` annotation (`org.jboss.resteasy.reactive.PartFilename` or `org.jboss.resteasy.annotations.providers.multipart.PartFilename`) is generated. In case no value is set, the default one is `<fieldName>File` or `file`, depending on the `CommonItemConfig++#++useFieldNameInPartFilename` configuration.
+Defines the filename for a part in case the `PartFilename` annotation (`org.jboss.resteasy.reactive.PartFilename`) is generated. In case no value is set, the default one is `<fieldName>File` or `file`, depending on the `CommonItemConfig++#++useFieldNameInPartFilename` configuration.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -378,7 +378,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Defines, whether the filename should also include the property name in case the `PartFilename` annotation (`org.jboss.resteasy.reactive.PartFilename` or `org.jboss.resteasy.annotations.providers.multipart.PartFilename`) is generated.
+Defines, whether the filename should also include the property name in case the `PartFilename` annotation (`org.jboss.resteasy.reactive.PartFilename`) is generated.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -462,7 +462,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Use `org.jboss.resteasy.reactive.client.api.ClientMultipartForm` for multipart request bodies when generating RESTEasy Reactive clients. This avoids generating a multipart form POJO and lets callers build multipart payloads programmatically.
+Use `org.jboss.resteasy.reactive.client.api.ClientMultipartForm` for multipart request bodies. This avoids generating a multipart form POJO and lets callers build multipart payloads programmatically.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -590,7 +590,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Preferred content type to use when multiple content types are available in the `@Consumes` annotation. When set, and the preferred content type is among the available content types, only that single type will be used in the `@Consumes` annotation. This is useful for RESTEasy Reactive clients that do not support multiple `@Consumes` values.
+Preferred content type to use when multiple content types are available in the `@Consumes` annotation. When set, and the preferred content type is among the available content types, only that single type will be used in the `@Consumes` annotation. This is useful because Quarkus REST Client interfaces do not support multiple `@Consumes` values.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -887,7 +887,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Whether the Jackson dependency is provided by the runtime environment (e.g., a Keycloak extension or another Quarkus runtime) rather than being declared as a direct dependency of the project. When set to `true`, the extension will skip the validation that checks for the presence of `quarkus-rest-client-reactive-jackson` or `quarkus-rest-client-jackson` capabilities. This is useful when building Quarkus extensions where the required Jackson dependencies are already provided by the hosting runtime, avoiding dependency conflicts.
+Whether the Jackson dependency is provided by the runtime environment (e.g., a Keycloak extension or another Quarkus runtime) rather than being declared as a direct dependency of the project. When set to `true`, the extension will skip the validation that checks for the presence of the `quarkus-rest-client-jackson` capability. This is useful when building Quarkus extensions where the required Jackson dependencies are already provided by the hosting runtime, avoiding dependency conflicts.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1229,7 +1229,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Defines, whether the `PartFilename` (`org.jboss.resteasy.reactive.PartFilename` or `org.jboss.resteasy.annotations.providers.multipart.PartFilename`) annotation should be generated for MultipartForm POJOs. By setting to `false`, the annotation will not be generated.
+Defines, whether the `PartFilename` (`org.jboss.resteasy.reactive.PartFilename`) annotation should be generated for MultipartForm POJOs. By setting to `false`, the annotation will not be generated.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1250,7 +1250,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Defines the filename for a part in case the `PartFilename` annotation (`org.jboss.resteasy.reactive.PartFilename` or `org.jboss.resteasy.annotations.providers.multipart.PartFilename`) is generated. In case no value is set, the default one is `<fieldName>File` or `file`, depending on the `CommonItemConfig++#++useFieldNameInPartFilename` configuration.
+Defines the filename for a part in case the `PartFilename` annotation (`org.jboss.resteasy.reactive.PartFilename`) is generated. In case no value is set, the default one is `<fieldName>File` or `file`, depending on the `CommonItemConfig++#++useFieldNameInPartFilename` configuration.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1271,7 +1271,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Defines, whether the filename should also include the property name in case the `PartFilename` annotation (`org.jboss.resteasy.reactive.PartFilename` or `org.jboss.resteasy.annotations.providers.multipart.PartFilename`) is generated.
+Defines, whether the filename should also include the property name in case the `PartFilename` annotation (`org.jboss.resteasy.reactive.PartFilename`) is generated.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1355,7 +1355,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Use `org.jboss.resteasy.reactive.client.api.ClientMultipartForm` for multipart request bodies when generating RESTEasy Reactive clients. This avoids generating a multipart form POJO and lets callers build multipart payloads programmatically.
+Use `org.jboss.resteasy.reactive.client.api.ClientMultipartForm` for multipart request bodies. This avoids generating a multipart form POJO and lets callers build multipart payloads programmatically.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1483,7 +1483,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Preferred content type to use when multiple content types are available in the `@Consumes` annotation. When set, and the preferred content type is among the available content types, only that single type will be used in the `@Consumes` annotation. This is useful for RESTEasy Reactive clients that do not support multiple `@Consumes` values.
+Preferred content type to use when multiple content types are available in the `@Consumes` annotation. When set, and the preferred content type is among the available content types, only that single type will be used in the `@Consumes` annotation. This is useful because Quarkus REST Client interfaces do not support multiple `@Consumes` values.
 
 
 ifdef::add-copy-button-to-env-var[]
