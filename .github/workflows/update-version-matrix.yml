@@ -43,18 +43,27 @@ jobs:
 
       - name: Create pull request with updated matrix
         if: steps.changes.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@v8
-        with:
-          commit-message: "docs: update README version matrix"
-          title: "docs: update README version matrix"
-          body: |
-            Automated update of the README version matrix.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: automation/update-version-matrix-${{ inputs.project-version }}
+          PROJECT_VERSION: ${{ inputs.project-version }}
+          QUARKUS_VERSION: ${{ inputs.quarkus-version }}
+        run: |
+          set -euo pipefail
+          git switch -c "$BRANCH"
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "docs: update README version matrix" -- README.md
+          git push --force origin "$BRANCH"
+          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')" ]; then
+            gh pr create --base "${{ github.ref_name }}" --head "$BRANCH" \
+              --title "docs: update README version matrix" \
+              --body "Automated update of the README version matrix.
 
-            - Project version: `${{ inputs.project-version }}`
-            - Quarkus version: `${{ inputs.quarkus-version }}`
+          - Project version: \`${PROJECT_VERSION}\`
+          - Quarkus version: \`${QUARKUS_VERSION}\`
 
-            The workflow infers whether the release is `LTS` or `Normal` from the project version suffix.
-          branch: "automation/update-version-matrix-${{ inputs.project-version }}"
-          delete-branch: true
-          add-paths: |
-            README.md
+          The workflow infers whether the release is \`LTS\` or \`Normal\` from the project version suffix."
+          else
+            echo "::notice::PR already open for $BRANCH; branch updated in place."
+          fi
