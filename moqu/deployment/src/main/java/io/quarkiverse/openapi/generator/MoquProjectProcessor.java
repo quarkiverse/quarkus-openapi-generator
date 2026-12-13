@@ -5,7 +5,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 import org.eclipse.microprofile.config.Config;
@@ -17,9 +16,10 @@ import io.quarkiverse.openapi.generator.items.MoquProjectBuildItem;
 import io.quarkiverse.openapi.generator.moqu.MoquConfig;
 import io.quarkiverse.openapi.generator.moqu.deployment.MoquSpec;
 import io.quarkiverse.openapi.generator.moqu.deployment.MoquSpecDiscovery;
-import io.quarkiverse.openapi.moqu.Moqu;
+import io.quarkiverse.openapi.moqu.MoquParseException;
 import io.quarkiverse.openapi.moqu.OpenAPIMoquImporter;
 import io.quarkus.bootstrap.workspace.WorkspaceModule;
+import io.quarkus.deployment.IsDevServicesSupportedByLaunchMode;
 import io.quarkus.deployment.IsDevelopment;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
@@ -78,31 +78,18 @@ public class MoquProjectProcessor {
         });
     }
 
-    @BuildStep(onlyIf = { IsDevelopment.class })
-    void consume(Optional<MoquProjectBuildItem> moquProject,
-            BuildProducer<MoquBuildItem> moquMocks) {
-
+    @BuildStep(onlyIf = IsDevServicesSupportedByLaunchMode.class)
+    void consume(Optional<MoquProjectBuildItem> moquProject, BuildProducer<MoquBuildItem> moquMocks) {
         OpenAPIMoquImporter importer = new OpenAPIMoquImporter();
         moquProject.ifPresent(project -> {
             for (MoquSpec spec : project.specs()) {
-                Moqu moqu = importer.parse(spec.content());
-                moquMocks.produce(new MoquBuildItem(
-                        removeExtension(spec.id()),
-                        getExtension(spec.id()),
-                        moqu));
+                try {
+                    moquMocks.produce(new MoquBuildItem(spec, importer.parse(spec.content()), null));
+                } catch (MoquParseException e) {
+                    LOGGER.errorf("Moqu: cannot load spec %s: %s", spec.id(), e.getMessage());
+                    moquMocks.produce(new MoquBuildItem(spec, null, e));
+                }
             }
         });
-    }
-
-    public static String getExtension(String path) {
-        Objects.requireNonNull(path, "path is required");
-        final int i = path.lastIndexOf(".");
-        return i > 0 ? path.substring(i + 1) : null;
-    }
-
-    public static String removeExtension(String path) {
-        Objects.requireNonNull(path, "path is required");
-        final int i = path.lastIndexOf(".");
-        return i > 0 ? path.substring(0, i) : path;
     }
 }

@@ -3,7 +3,6 @@ import {columnBodyRenderer} from '@vaadin/grid/lit.js';
 import {mocks} from 'build-time-data';
 import '@vaadin/grid';
 import '@vaadin/vertical-layout';
-import '@vaadin/icon';
 
 /**
  * This component shows the Moqu mocks
@@ -16,11 +15,6 @@ export class QwcMoqu extends LitElement {
             padding-bottom: 10px;
         }
 
-        .moqu-icon {
-            font-size: small;
-            color: var(--lumo-contrast-50pct);
-            cursor: pointer;
-        }
     `;
 
     static properties = {
@@ -50,13 +44,8 @@ export class QwcMoqu extends LitElement {
                 </vaadin-grid-column>
 
                 <vaadin-grid-column auto-width
-                                    header="Download"
-                                    ${columnBodyRenderer(this._linkDownloadRenderer, [])}
-                                    resizable>
-                </vaadin-grid-column>
-                <vaadin-grid-column auto-width
-                                    header="See"
-                                    ${columnBodyRenderer(this._linkSeeRenderer, [])}
+                                    header="Stubs"
+                                    path="stubs"
                                     resizable>
                 </vaadin-grid-column>
             </vaadin-grid>`;
@@ -69,28 +58,6 @@ export class QwcMoqu extends LitElement {
             </vaadin-vertical-layout>
         `;
     }
-
-    _linkDownloadRenderer(mock) {
-        return html`
-            <vaadin-vertical-layout>
-                <a href="${mock.link}" target="_blank">
-                    <vaadin-icon class="moqu-icon" icon="font-awesome-solid:download"></vaadin-icon>
-                </a>
-            </vaadin-vertical-layout>
-        `;
-    }
-
-    _linkSeeRenderer(mock) {
-        return html`
-            <vaadin-vertical-layout>
-                <a href="${mock.link}?mode=see" target="_blank">
-                    <vaadin-icon class="moqu-icon" icon="font-awesome-solid:eye"></vaadin-icon>
-                </a>
-            </vaadin-vertical-layout>
-        `;
-    }
-
-
 }
 
 customElements.define('qwc-moqu', QwcMoqu);

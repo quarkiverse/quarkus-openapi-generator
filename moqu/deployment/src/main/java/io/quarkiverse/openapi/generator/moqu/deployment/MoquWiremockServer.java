@@ -1,0 +1,71 @@
+package io.quarkiverse.openapi.generator.moqu.deployment;
+
+import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.matchingJsonPath;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import com.github.tomakehurst.wiremock.WireMockServer;
+import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
+import com.github.tomakehurst.wiremock.stubbing.StubMapping;
+
+import io.quarkus.deployment.builditem.Startable;
+
+/**
+ * The embedded WireMock server Moqu runs in dev mode and tests, in the deployment class loader.
+ */
+final class MoquWiremockServer implements Startable {
+
+    private final Optional<Integer> port;
+    private WireMockServer server;
+
+    MoquWiremockServer(Optional<Integer> port) {
+        this.port = port;
+    }
+
+    @Override
+    public void start() {
+        WireMockConfiguration options = options();
+        port.ifPresentOrElse(options::port, options::dynamicPort);
+        server = new WireMockServer(options);
+        server.start();
+    }
+
+    /**
+     * Replaces the stubs of the given specs and leaves the stubs of other specs untouched.
+     */
+    synchronized void replaceMappings(Map<String, List<StubMapping>> byConfigKey) {
+        byConfigKey.forEach((configKey, stubs) -> {
+            server.removeStubsByMetadata(matchingJsonPath("$." + MoquMappings.SPEC_METADATA_KEY, equalTo(configKey)));
+            stubs.forEach(server::addStubMapping);
+        });
+    }
+
+    boolean isRunning() {
+        return server != null && server.isRunning();
+    }
+
+    String baseUrl() {
+        return "http://localhost:" + server.port();
+    }
+
+    @Override
+    public String getConnectionInfo() {
+        return baseUrl();
+    }
+
+    @Override
+    public String getContainerId() {
+        return null;
+    }
+
+    @Override
+    public void close() {
+        if (server != null) {
+            server.stop();
+        }
+    }
+}

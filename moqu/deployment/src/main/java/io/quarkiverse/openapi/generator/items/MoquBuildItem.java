@@ -1,37 +1,38 @@
 package io.quarkiverse.openapi.generator.items;
 
+import io.quarkiverse.openapi.generator.moqu.deployment.MoquSpec;
 import io.quarkiverse.openapi.moqu.Moqu;
+import io.quarkiverse.openapi.moqu.MoquParseException;
 import io.quarkus.builder.item.MultiBuildItem;
 
+/**
+ * A spec Moqu mocks, with its parse result: either {@link #moqu()} or {@link #error()} is set.
+ */
 public final class MoquBuildItem extends MultiBuildItem {
 
-    private final String filename;
-    private final String extension;
+    private final MoquSpec spec;
     private final Moqu moqu;
+    private final MoquParseException error;
 
-    public MoquBuildItem(String filename, String extension, Moqu moqu) {
-        this.filename = filename;
-        this.extension = extension;
+    public MoquBuildItem(MoquSpec spec, Moqu moqu, MoquParseException error) {
+        this.spec = spec;
         this.moqu = moqu;
+        this.error = error;
     }
 
-    public String getFilename() {
-        return filename;
+    public MoquSpec spec() {
+        return spec;
     }
 
-    public String getExtension() {
-        return extension;
-    }
-
-    public Moqu getMoqu() {
+    public Moqu moqu() {
         return moqu;
     }
 
-    public String getFullFilename() {
-        return filename + "." + extension;
+    public MoquParseException error() {
+        return error;
     }
 
-    public String prefixUri(String basePath) {
-        return String.format("%s/%s/%s", basePath, extension, filename);
+    public int stubCount() {
+        return moqu == null ? 0 : moqu.getRequestResponsePairs().size();
     }
 }
