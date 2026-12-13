@@ -69,13 +69,18 @@ public class MoquProjectProcessor {
     }
 
     @BuildStep(onlyIf = { IsDevelopment.class })
-    void watchOpenApiFiles(MoquConfig config, BuildProducer<HotDeploymentWatchedFileBuildItem> watchedPaths)
-            throws IOException {
+    void watchOpenApiFiles(MoquConfig config, CurateOutcomeBuildItem curateOutcome, LaunchModeBuildItem launchMode,
+            BuildProducer<HotDeploymentWatchedFileBuildItem> watchedPaths) throws IOException {
         ClassPathUtils.consumeAsPaths(config.resourceDir(), path -> {
             if (Files.exists(path)) {
                 watchedPaths.produce(new HotDeploymentWatchedFileBuildItem(path.toString(), Files.isDirectory(path)));
             }
         });
+        for (Path root : clientRoots(curateOutcome, launchMode.getLaunchMode(), ConfigProvider.getConfig())) {
+            if (Files.isDirectory(root)) {
+                watchedPaths.produce(new HotDeploymentWatchedFileBuildItem(root.toAbsolutePath().toString(), true));
+            }
+        }
     }
 
     @BuildStep(onlyIf = IsDevServicesSupportedByLaunchMode.class)

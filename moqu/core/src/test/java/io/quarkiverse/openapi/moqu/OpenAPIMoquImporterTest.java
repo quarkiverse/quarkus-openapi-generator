@@ -283,4 +283,14 @@ class OpenAPIMoquImporterTest {
         org.assertj.core.api.Assertions.assertThat(moqu.getWarnings()).extracting(MoquWarning::reason)
                 .contains(MoquWarning.NON_NUMERIC_STATUS.formatted("default"));
     }
+
+    @Test
+    @DisplayName("Should not echo the spec source in a YAML syntax error")
+    void shouldNotEchoSpecSourceInYamlSyntaxError() {
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> sut.parse("openapi: [SECRET-MARKER"))
+                .isInstanceOf(MoquParseException.class)
+                .message()
+                .contains("line 1, column")
+                .doesNotContain("SECRET-MARKER");
+    }
 }

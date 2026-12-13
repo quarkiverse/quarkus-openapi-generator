@@ -27,6 +27,19 @@ public class MoquParseException extends IllegalArgumentException {
         }
         return summary + ": " + parserMessages.stream()
                 .limit(MAX_MESSAGES_IN_SUMMARY)
+                .map(MoquParseException::withoutSourceSnippets)
                 .collect(Collectors.joining("; "));
+    }
+
+    /**
+     * YAML syntax errors quote the offending source lines, indented, each followed by a caret line.
+     * Keep the description and the line/column, drop the quoted source.
+     */
+    private static String withoutSourceSnippets(String message) {
+        return message.lines()
+                .filter(line -> !line.startsWith(" ") || line.startsWith(" in "))
+                .map(String::strip)
+                .filter(line -> !line.isEmpty())
+                .collect(Collectors.joining(" "));
     }
 }
