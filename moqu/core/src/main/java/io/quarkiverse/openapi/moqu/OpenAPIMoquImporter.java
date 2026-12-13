@@ -186,7 +186,7 @@ public class OpenAPIMoquImporter implements MoquImporter {
                 List<io.quarkiverse.openapi.moqu.model.Parameter> reqParams = toPathParameters(pathExample.getValue());
                 Response response = new Response(exampleName, null, statusCode, null, List.of());
                 Request request = new Request(resolveUrlParameters(url, reqParams), httpMethod.name(), exampleName,
-                        null, reqParams);
+                        null, reqParams, url);
                 requestResponseMap.put(request, response);
             }
             return requestResponseMap;
@@ -226,7 +226,8 @@ public class OpenAPIMoquImporter implements MoquImporter {
                         httpMethod.name(),
                         exampleName,
                         new Header(HTTP_HEADER_ACCEPT, List.of(contentType)),
-                        reqParams);
+                        reqParams,
+                        url);
                 requestResponseMap.put(request, response);
             });
         }

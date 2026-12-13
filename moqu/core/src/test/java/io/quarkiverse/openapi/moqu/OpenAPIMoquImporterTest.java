@@ -307,4 +307,15 @@ class OpenAPIMoquImporterTest {
             org.assertj.core.api.Assertions.assertThat(w.reason()).startsWith("example 'john' skipped: ");
         });
     }
+
+    @Test
+    @DisplayName("Should keep the path template on each request")
+    void shouldKeepThePathTemplate() {
+        Moqu moqu = sut.parse(readContentFromFile("wiremock/one_example_in_the_same_path.yml"));
+
+        org.assertj.core.api.Assertions.assertThat(moqu.getRequestResponsePairs()).singleElement().satisfies(p -> {
+            org.assertj.core.api.Assertions.assertThat(p.request().url()).isEqualTo("/users/1");
+            org.assertj.core.api.Assertions.assertThat(p.request().path()).isEqualTo("/users/{id}");
+        });
+    }
 }
