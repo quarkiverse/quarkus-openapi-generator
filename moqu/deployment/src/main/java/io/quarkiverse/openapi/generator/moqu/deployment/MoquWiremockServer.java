@@ -44,6 +44,13 @@ final class MoquWiremockServer implements Startable {
         });
     }
 
+    List<StubMapping> stubsOf(String configKey) {
+        return server.getStubMappings().stream()
+                .filter(stub -> stub.getMetadata() != null
+                        && configKey.equals(stub.getMetadata().getString(MoquMappings.SPEC_METADATA_KEY, null)))
+                .toList();
+    }
+
     boolean isRunning() {
         return server != null && server.isRunning();
     }
