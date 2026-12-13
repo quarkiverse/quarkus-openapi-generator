@@ -175,4 +175,82 @@ class MoquDevUiServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(moduleDir.getParent().resolve("pom.xml")).doesNotExist();
     }
+
+    @Test
+    void sendReturnsTheStubbedResponse() throws IOException {
+        moquSpec("users.yaml", "users_yaml", USERS);
+
+        MoquDevUiService.Response response = service().send("GET", "/users_yaml/users/1");
+
+        assertThat(response.status()).isEqualTo(200);
+        assertThat(response.headers()).containsEntry("content-type", "application/json");
+        assertThat(response.body()).contains("Alice");
+    }
+
+    @Test
+    void unmatchedCallShowsItsNearMiss() throws IOException {
+        moquSpec("users.yaml", "users_yaml", USERS);
+        MoquDevUiService service = service();
+
+        assertThat(service.send("GET", "/users_yaml/users/7").status()).isEqualTo(404);
+
+        MoquDevUiService.Call call = service.calls().get(0);
+        assertThat(call.status()).isEqualTo(404);
+        assertThat(call.spec()).isNull();
+        assertThat(call.nearMiss().stub()).isEqualTo("GET /users/{id} · john");
+        assertThat(call.nearMiss().mismatches()).anySatisfy(m -> {
+            assertThat(m.expected()).isEqualTo("/users_yaml/users/1");
+            assertThat(m.actual()).isEqualTo("/users_yaml/users/7");
+        });
+    }
+
+    @Test
+    void matchedCallNamesSpecAndExample() throws IOException {
+        moquSpec("users.yaml", "users_yaml", USERS);
+        MoquDevUiService service = service();
+
+        service.send("GET", "/users_yaml/users/1");
+
+        MoquDevUiService.Call call = service.calls().get(0);
+        assertThat(call.method()).isEqualTo("GET");
+        assertThat(call.url()).isEqualTo("/users_yaml/users/1");
+        assertThat(call.spec()).isEqualTo("users_yaml");
+        assertThat(call.example()).isEqualTo("john");
+        assertThat(call.nearMiss()).isNull();
+        assertThat(call.time()).matches("\\d{2}:\\d{2}:\\d{2}");
+    }
+
+    @Test
+    void callsAreNewestFirstAndCappedAt200() throws IOException {
+        moquSpec("users.yaml", "users_yaml", USERS);
+        MoquDevUiService service = service();
+
+        for (int i = 0; i < 205; i++) {
+            service.send("GET", "/users_yaml/users/" + (i == 204 ? 1 : 1000 + i));
+        }
+
+        List<MoquDevUiService.Call> calls = service.calls();
+        assertThat(calls).hasSize(200);
+        assertThat(calls.get(0).url()).isEqualTo("/users_yaml/users/1");
+    }
+
+    @Test
+    void clearCallsEmptiesTheLog() throws IOException {
+        moquSpec("users.yaml", "users_yaml", USERS);
+        MoquDevUiService service = service();
+        service.send("GET", "/users_yaml/users/1");
+
+        service.clearCalls();
+
+        assertThat(service.calls()).isEmpty();
+    }
+
+    @Test
+    void actionsFailClearlyWhenServerIsNotRunning() {
+        MoquDevUiService service = new MoquDevUiService(List.of(), () -> null, moduleDir, "openapi");
+
+        assertThatThrownBy(service::calls).isInstanceOf(IllegalStateException.class)
+                .hasMessage("The Moqu mock server is not running");
+        assertThatThrownBy(() -> service.send("GET", "/x")).isInstanceOf(IllegalStateException.class);
+    }
 }

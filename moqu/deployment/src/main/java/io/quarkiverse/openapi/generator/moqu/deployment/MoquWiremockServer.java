@@ -10,7 +10,10 @@ import java.util.Optional;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
+import com.github.tomakehurst.wiremock.stubbing.ServeEvent;
 import com.github.tomakehurst.wiremock.stubbing.StubMapping;
+import com.github.tomakehurst.wiremock.verification.LoggedRequest;
+import com.github.tomakehurst.wiremock.verification.NearMiss;
 
 import io.quarkus.deployment.builditem.Startable;
 
@@ -18,6 +21,8 @@ import io.quarkus.deployment.builditem.Startable;
  * The embedded WireMock server Moqu runs in dev mode and tests, in the deployment class loader.
  */
 final class MoquWiremockServer implements Startable {
+
+    static final int MAX_JOURNAL_ENTRIES = 1000;
 
     private final Optional<Integer> port;
     private WireMockServer server;
@@ -28,7 +33,7 @@ final class MoquWiremockServer implements Startable {
 
     @Override
     public void start() {
-        WireMockConfiguration options = options();
+        WireMockConfiguration options = options().maxRequestJournalEntries(MAX_JOURNAL_ENTRIES);
         port.ifPresentOrElse(options::port, options::dynamicPort);
         server = new WireMockServer(options);
         server.start();
@@ -49,6 +54,19 @@ final class MoquWiremockServer implements Startable {
                 .filter(stub -> stub.getMetadata() != null
                         && configKey.equals(stub.getMetadata().getString(MoquMappings.SPEC_METADATA_KEY, null)))
                 .toList();
+    }
+
+    /** Newest first. */
+    List<ServeEvent> serveEvents() {
+        return server.getAllServeEvents();
+    }
+
+    List<NearMiss> nearMissesFor(LoggedRequest request) {
+        return server.findNearMissesFor(request);
+    }
+
+    void resetRequests() {
+        server.resetRequests();
     }
 
     boolean isRunning() {

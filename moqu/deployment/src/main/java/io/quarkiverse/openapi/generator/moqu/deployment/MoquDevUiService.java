@@ -2,8 +2,16 @@ package io.quarkiverse.openapi.generator.moqu.deployment;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -12,6 +20,10 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 import com.github.tomakehurst.wiremock.common.Json;
+import com.github.tomakehurst.wiremock.common.Metadata;
+import com.github.tomakehurst.wiremock.stubbing.ServeEvent;
+import com.github.tomakehurst.wiremock.stubbing.StubMapping;
+import com.github.tomakehurst.wiremock.verification.LoggedRequest;
 
 import io.quarkiverse.openapi.generator.items.MoquBuildItem;
 import io.quarkiverse.openapi.moqu.Moqu;
@@ -46,6 +58,31 @@ public final class MoquDevUiService {
 
     public record Validation(boolean valid, String error) {
     }
+
+    public record Response(int status, Map<String, String> headers, String body, long millis) {
+    }
+
+    public record Mismatch(String attribute, String expected, String actual) {
+    }
+
+    public record NearMiss(String stub, List<Mismatch> mismatches) {
+    }
+
+    /**
+     * @param spec the config key of the spec whose stub answered, or {@code null} when no stub matched
+     * @param example the example that answered, or {@code null}
+     * @param nearMiss the closest stub when no stub matched, or {@code null}
+     */
+    public record Call(String time, String method, String url, int status, String spec, String example,
+            NearMiss nearMiss) {
+    }
+
+    static final int MAX_CALLS = 200;
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
+    private static final HttpClient HTTP = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(10))
+            .followRedirects(HttpClient.Redirect.NEVER)
+            .build();
 
     private final Map<String, MoquBuildItem> specs = new LinkedHashMap<>();
     private final Supplier<MoquWiremockServer> server;
@@ -97,6 +134,73 @@ public final class MoquDevUiService {
     public String mappingsJson(String specId) {
         String configKey = spec(specId).spec().configKey();
         return Json.write(Map.of("mappings", running().stubsOf(configKey)));
+    }
+
+    public Response send(String method, String url) {
+        MoquWiremockServer current = running();
+        HttpRequest request = HttpRequest.newBuilder(URI.create(current.baseUrl() + url))
+                .timeout(Duration.ofSeconds(10))
+                .method(method, HttpRequest.BodyPublishers.noBody())
+                .build();
+        long start = System.nanoTime();
+        try {
+            HttpResponse<String> response = HTTP.send(request, HttpResponse.BodyHandlers.ofString());
+            long millis = Duration.ofNanos(System.nanoTime() - start).toMillis();
+            Map<String, String> headers = new LinkedHashMap<>();
+            response.headers().map().forEach((name, values) -> headers.put(name, String.join(", ", values)));
+            return new Response(response.statusCode(), headers, response.body(), millis);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Interrupted while calling the mock", e);
+        }
+    }
+
+    public List<Call> calls() {
+        MoquWiremockServer current = running();
+        return current.serveEvents().stream()
+                .limit(MAX_CALLS)
+                .map(event -> toCall(current, event))
+                .toList();
+    }
+
+    public void clearCalls() {
+        running().resetRequests();
+    }
+
+    private static Call toCall(MoquWiremockServer server, ServeEvent event) {
+        LoggedRequest request = event.getRequest();
+        String time = LocalTime.ofInstant(request.getLoggedDate().toInstant(), ZoneId.systemDefault()).format(TIME);
+        int status = event.getResponse() == null ? 0 : event.getResponse().getStatus();
+        if (event.getWasMatched() && event.getStubMapping() != null && event.getStubMapping().getMetadata() != null) {
+            Metadata metadata = event.getStubMapping().getMetadata();
+            return new Call(time, request.getMethod().getName(), request.getUrl(), status,
+                    metadata.getString(MoquMappings.SPEC_METADATA_KEY, null),
+                    metadata.getString(MoquMappings.EXAMPLE_METADATA_KEY, null), null);
+        }
+        NearMiss nearMiss = server.nearMissesFor(request).stream().findFirst()
+                .map(miss -> new NearMiss(miss.getStubMapping().getName(), mismatches(miss.getStubMapping(), request)))
+                .orElse(null);
+        return new Call(time, request.getMethod().getName(), request.getUrl(), status, null, null, nearMiss);
+    }
+
+    /**
+     * Moqu stubs match on method and URL path only, so those are the two things that can differ.
+     */
+    private static List<Mismatch> mismatches(StubMapping stub, LoggedRequest request) {
+        List<Mismatch> mismatches = new ArrayList<>();
+        String expectedMethod = stub.getRequest().getMethod().getName();
+        String actualMethod = request.getMethod().getName();
+        if (!expectedMethod.equals(actualMethod)) {
+            mismatches.add(new Mismatch("Method", expectedMethod, actualMethod));
+        }
+        String expectedPath = stub.getRequest().getUrlPath();
+        String actualPath = URI.create(request.getUrl()).getPath();
+        if (expectedPath != null && !expectedPath.equals(actualPath)) {
+            mismatches.add(new Mismatch("URL path", expectedPath, actualPath));
+        }
+        return mismatches;
     }
 
     public Source source(String specId) {
