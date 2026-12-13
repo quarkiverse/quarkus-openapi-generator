@@ -62,4 +62,29 @@ class WiremockMapperTest {
             });
         });
     }
+
+    @Test
+    @DisplayName("Should map the Content-Type header")
+    void shouldMapContentTypeHeader() {
+        Moqu moqu = importer.parse(readContentFromFile("wiremock/object_example_value.yml"));
+
+        List<WiremockMapping> definitions = sut.map(moqu);
+
+        org.assertj.core.api.Assertions.assertThat(definitions).singleElement()
+                .satisfies(d -> org.assertj.core.api.Assertions.assertThat(d.response().headers())
+                        .isEqualTo(java.util.Map.of("Content-Type", "application/json")));
+    }
+
+    @Test
+    @DisplayName("Should map a response without body")
+    void shouldMapResponseWithoutBody() {
+        Moqu moqu = importer.parse(readContentFromFile("wiremock/no_content_response.yml"));
+
+        List<WiremockMapping> definitions = sut.map(moqu);
+
+        org.assertj.core.api.Assertions.assertThat(definitions).singleElement().satisfies(d -> {
+            org.assertj.core.api.Assertions.assertThat(d.response().status()).isEqualTo(204);
+            org.assertj.core.api.Assertions.assertThat(d.response().body()).isNull();
+        });
+    }
 }

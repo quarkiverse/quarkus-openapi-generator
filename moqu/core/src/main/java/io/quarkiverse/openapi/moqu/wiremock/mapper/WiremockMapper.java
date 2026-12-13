@@ -28,7 +28,8 @@ public class WiremockMapper implements MoquMapper<WiremockMapping> {
 
             Map<String, Object> headers = new HashMap<>();
 
-            mockResponse.headers().forEach(item -> headers.put(item.name(), item.value()));
+            mockResponse.headers().forEach(item -> headers.put(item.name(),
+                    item.value().size() == 1 ? item.value().get(0) : item.value()));
 
             WiremockResponse response = new WiremockResponse(mockResponse.statusCode(), mockResponse.content(), headers);
 

@@ -178,4 +178,50 @@ class OpenAPIMoquImporterTest {
             });
         });
     }
+
+    @Test
+    @DisplayName("Should create a stub without body for a response without content")
+    void shouldCreateStubWithoutBodyForResponseWithoutContent() {
+        Moqu moqu = sut.parse(readContentFromFile("wiremock/no_content_response.yml"));
+
+        org.assertj.core.api.Assertions.assertThat(moqu.getRequestResponsePairs()).singleElement().satisfies(p -> {
+            org.assertj.core.api.Assertions.assertThat(p.request().url()).isEqualTo("/users/1");
+            org.assertj.core.api.Assertions.assertThat(p.request().httpMethod()).isEqualTo("DELETE");
+            org.assertj.core.api.Assertions.assertThat(p.response().statusCode()).isEqualTo(204);
+            org.assertj.core.api.Assertions.assertThat(p.response().content()).isNull();
+        });
+    }
+
+    @Test
+    @DisplayName("Should ignore the default response and keep the others")
+    void shouldIgnoreDefaultResponseAndKeepTheOthers() {
+        Moqu moqu = sut.parse(readContentFromFile("wiremock/default_response.yml"));
+
+        org.assertj.core.api.Assertions.assertThat(moqu.getRequestResponsePairs()).singleElement()
+                .satisfies(p -> org.assertj.core.api.Assertions.assertThat(p.response().statusCode()).isEqualTo(200));
+    }
+
+    @Test
+    @DisplayName("Should serialize an object example value as JSON")
+    void shouldSerializeObjectExampleValueAsJson() throws Exception {
+        Moqu moqu = sut.parse(readContentFromFile("wiremock/object_example_value.yml"));
+
+        io.quarkiverse.openapi.moqu.model.RequestResponsePair p = moqu.getRequestResponsePairs().get(0);
+        com.fasterxml.jackson.databind.ObjectMapper om = ObjectMapperFactory.getInstance();
+        org.assertj.core.api.Assertions.assertThat(om.readTree(p.response().content()))
+                .isEqualTo(om.readTree("{\"id\":1,\"name\":\"John\"}"));
+        org.assertj.core.api.Assertions.assertThat(p.response().headers())
+                .contains(new io.quarkiverse.openapi.moqu.model.Header("Content-Type", List.of("application/json")));
+    }
+
+    @Test
+    @DisplayName("Should serialize an array example value as JSON")
+    void shouldSerializeArrayExampleValueAsJson() throws Exception {
+        Moqu moqu = sut.parse(readContentFromFile("wiremock/array_example_value.yml"));
+
+        io.quarkiverse.openapi.moqu.model.RequestResponsePair p = moqu.getRequestResponsePairs().get(0);
+        com.fasterxml.jackson.databind.JsonNode body = ObjectMapperFactory.getInstance().readTree(p.response().content());
+        org.assertj.core.api.Assertions.assertThat(body.isArray()).isTrue();
+        org.assertj.core.api.Assertions.assertThat(body).hasSize(2);
+    }
 }
