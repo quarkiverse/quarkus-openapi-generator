@@ -19,6 +19,7 @@
 - Saving an invalid spec requires explicit confirmation (`force=true`); for client specs the UI warns that the client codegen uses the same file.
 - Out of scope: runtime overrides (force status, latency), the REST clients tab, "which client called".
 - Copy shown to users is English (Dev UI convention); user-facing text in this plan is exact.
+- **No long text in table cells or the header** (user request): show short badges; full messages go in a `title` tooltip or in the tab where they are acted on.
 - Commit messages: plain imperative sentence, no prefix, no `Co-Authored-By`.
 
 ## Review Focus
@@ -166,7 +167,7 @@ public void clearCalls();
 
 | Method | Params | Returns |
 |---|---|---|
-| `getStatus` | — | `MoquStatus.Snapshot` (existing) |
+| `getStatus` | — | `MoquStatus.Snapshot`, whose `SpecRow` gains `String clientState` (the `MoquClientWiring.Reason` name, or `null` for specs without a generated client) next to the existing full `client` message |
 | `getEndpoints` | `specId` | `List<Endpoint>` |
 | `send` | `method`, `url` | `Response` |
 | `getMappings` | `specId` | `String` (JSON) |
@@ -178,6 +179,7 @@ public void clearCalls();
 
   Register each with `actionBuilder().methodName(..).description(..).parameter(name, String.class, description, true).function(params -> ...)`.
 
+- [ ] **Step 0: Failing test** in `MoquStatusTest`: `snapshotCarriesTheClientStateForBadges` — the client spec row has `clientState` `WIRED`, the Moqu-dir row has `null`. Then add the field.
 - [ ] **Step 1: Failing tests** in `MoquDevUITest`: `endpointsAreServedOverJsonRpc` (`getEndpoints` with `specId=users.yaml` → one endpoint `GET /users/{id}`), `sendAndCallsOverJsonRpc` (`send GET /users_yaml/users/1` → 200, then `getCalls` first item `example` = `john`), `sourceOverJsonRpc` (`getSource` → `path` ends with `openapi/users.yaml`).
 - [ ] **Step 2: Run** `mvn -q -o -pl moqu/deployment test -Dtest=MoquDevUITest` → FAIL (methods missing).
 - [ ] **Step 3: Implement** the registrations.
@@ -194,7 +196,8 @@ public void clearCalls();
 - Modify: `docs/modules/ROOT/pages/moqu.adoc` ("Dev mode" section: describe the three tabs)
 
 **Interfaces:**
-- Shell: loads `getStatus`; header = `<vaadin-select>` of spec ids, the selected spec's mock URL, and its REST client status; `<vaadin-tabsheet>` with tabs `Endpoints`, `Contract`, `Call log`; passes `specId`, `baseUrl` and `jsonRpc` to the tab components as properties. Shows `Mock server not running. Set quarkus.openapi-generator.moqu.devservices.enabled=true to start it.` when `url` is null.
+- Badges (shared helper `moqu-badges.js`, Lumo `theme="badge"` spans), label by `clientState`: `WIRED` → `mock` (success), `USER_URL` → `own URL` (contrast), `NO_STUBS` → `no examples` (warning), `PARSE_ERROR` → `load error` (error), `DISABLED` → `disabled` (contrast), `null` → `no client` (contrast). Each badge has `title` = the full `client` message. Problems badge: `error` (error) when `error` is set, else `<n> warning(s)` (warning) when warnings exist, else nothing; `title` = the error or the warnings joined by new lines.
+- Shell: loads `getStatus`; header = `<vaadin-select>` of spec ids (each item: id + client badge + problems badge), the selected spec's mock URL, and its client badge — no message text in the header; `<vaadin-tabsheet>` with tabs `Endpoints`, `Contract`, `Call log`; passes `specId`, `baseUrl` and `jsonRpc` to the tab components as properties. Shows `Mock server not running. Set quarkus.openapi-generator.moqu.devservices.enabled=true to start it.` when `url` is null.
 - Endpoints (`qwc-moqu-endpoints`): left list of operations, each example as a selectable row with its status badge; operations with `problem` show `⚠ <reason>` and the line `Add an example in the Contract tab to create a stub.`; right panel: method + editable path field prefilled with the example URL, `Send` button, response (status badge, `<millis> ms`, Content-Type, body in `qui-themed-code-block` mode `json`), buttons `Copy curl` (`curl -i -X <METHOD> '<baseUrl><url>'` to clipboard + notifier `Copied`), `View WireMock mapping` (dialog with `getMappings`), `Download mappings` (Blob download `<config-key>-wiremock-mappings.json`).
 - Contract (`qwc-moqu-contract`): file path line; for `usedByClient` add `Also used to generate the REST client.`; `qui-themed-code-block` `editable` mode `yaml` (json for `.json`); buttons `Validate`, `Save`, `Discard`; on invalid save show the error and a `Save anyway` button that calls `save` with `force=true`; notifier `Saved. The mock reloads in a moment.` on success.
 - Call log (`qwc-moqu-log`): `vaadin-grid` columns `Time`, `Request`, `Status`, `Answered by` (`<spec> · <example>` or `No stub · closest: <stub>`); rows with a near miss expand (grid details renderer) to list `✓`/`✕` lines `<attribute>: expected <expected>, got <actual>`; filter `This spec` / `All specs`; `Clear` button; polls `getCalls` every 2 s while the tab is visible (stop in `disconnectedCallback`).
