@@ -1,0 +1,59 @@
+package io.quarkiverse.openapi.generator.moqu.deployment;
+
+import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+
+import io.quarkiverse.openapi.generator.items.MoquBuildItem;
+import io.quarkiverse.openapi.generator.moqu.MoquConfig;
+import io.quarkiverse.openapi.moqu.MoquWarning;
+
+/**
+ * What the Dev UI shows: the mock server URL and, per spec, its stubs, warnings, error and REST client status.
+ */
+public final class MoquStatus {
+
+    public record Snapshot(String url, List<SpecRow> specs) {
+    }
+
+    /**
+     * @param client the REST client wiring message, or {@code null} for specs that do not generate a client
+     */
+    public record SpecRow(String id, int stubs, List<String> warnings, String error, String client) {
+    }
+
+    private MoquStatus() {
+    }
+
+    /**
+     * The status of the running mock server, or of the specs only when it is not running.
+     */
+    public static Snapshot current(List<MoquBuildItem> specs, MoquConfig config, Predicate<String> isPropertyPresent,
+            String profile) {
+        MoquWiremockServer server = MoquDevServiceProcessor.running;
+        String url = server != null && server.isRunning() ? server.baseUrl() : null;
+        return snapshot(specs, config, isPropertyPresent, url, profile);
+    }
+
+    static Snapshot snapshot(List<MoquBuildItem> specs, MoquConfig config, Predicate<String> isPropertyPresent,
+            String url, String profile) {
+        Map<String, String> clientMessages = MoquClientWiring
+                .decide(specs, config, isPropertyPresent, url == null ? "" : url, profile).stream()
+                .collect(Collectors.toMap(MoquClientWiring.Decision::configKey, MoquClientWiring.Decision::message));
+        List<SpecRow> rows = specs.stream().map(item -> new SpecRow(
+                item.spec().id(),
+                item.stubCount(),
+                item.moqu() == null ? List.of() : item.moqu().getWarnings().stream().map(MoquStatus::describe).toList(),
+                item.error() == null ? null : item.error().getMessage(),
+                clientMessages.get(item.spec().configKey())))
+                .toList();
+        return new Snapshot(url, rows);
+    }
+
+    private static String describe(MoquWarning warning) {
+        return warning.method() == null ? warning.reason()
+                : "%s %s: %s".formatted(warning.method(), warning.path(), warning.reason());
+    }
+
+}

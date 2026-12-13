@@ -1,0 +1,25 @@
+openapi: 3.0.3
+info:
+  title: Configured
+  version: 1.0.0
+paths:
+  /things/{id}:
+    get:
+      operationId: getThing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          examples:
+            one:
+              value: 1
+      responses:
+        "200":
+          description: Ok
+          content:
+            text/plain:
+              examples:
+                one:
+                  value: thing one
