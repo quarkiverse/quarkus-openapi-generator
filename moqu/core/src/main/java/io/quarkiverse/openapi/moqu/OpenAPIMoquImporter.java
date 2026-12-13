@@ -58,27 +58,34 @@ public class OpenAPIMoquImporter implements MoquImporter {
 
         OpenAPI openAPI = swaggerParseResult.getOpenAPI();
 
-        if (Objects.isNull(openAPI)) {
-            throw new IllegalArgumentException("Cannot parse OpenAPI V3 content: " + content);
+        if (Objects.isNull(openAPI) || Objects.isNull(openAPI.getPaths())) {
+            throw new MoquParseException("Cannot parse OpenAPI v3 spec", swaggerParseResult.getMessages());
         }
 
-        return new Moqu(
-                getRequestResponsePairs(openAPI));
+        List<MoquWarning> warnings = new ArrayList<>();
+        return new Moqu(getRequestResponsePairs(openAPI, warnings), warnings);
     }
 
-    private List<RequestResponsePair> getRequestResponsePairs(OpenAPI openAPI) {
+    private List<RequestResponsePair> getRequestResponsePairs(OpenAPI openAPI, List<MoquWarning> warnings) {
         Map<Request, Response> requestResponsePairs = new HashMap<>();
 
         Map<String, Schema> localSchemas = getSchemas(openAPI);
 
-        Set<Map.Entry<String, PathItem>> entries = Optional.ofNullable(openAPI.getPaths())
-                .orElseThrow(IllegalArgumentException::new)
-                .entrySet();
+        if (openAPI.getPaths().isEmpty()) {
+            warnings.add(new MoquWarning(null, null, MoquWarning.NO_PATHS));
+            return List.of();
+        }
+
+        Set<Map.Entry<String, PathItem>> entries = openAPI.getPaths().entrySet();
 
         for (Map.Entry<String, PathItem> entry : entries) {
 
             for (Map.Entry<PathItem.HttpMethod, Operation> httpMethodOperation : entry.getValue().readOperationsMap()
                     .entrySet()) {
+
+                String method = httpMethodOperation.getKey().name();
+                int pairsBefore = requestResponsePairs.size();
+                boolean specificWarning = false;
 
                 if (!Objects.isNull(httpMethodOperation.getValue().getResponses())) {
 
@@ -87,7 +94,13 @@ public class OpenAPIMoquImporter implements MoquImporter {
 
                     for (Map.Entry<String, ApiResponse> statusApiResponse : statusApiResponses) {
 
-                        if (Objects.isNull(statusApiResponse.getValue()) || !isNumericStatus(statusApiResponse.getKey())) {
+                        if (Objects.isNull(statusApiResponse.getValue())) {
+                            continue;
+                        }
+                        if (!isNumericStatus(statusApiResponse.getKey())) {
+                            warnings.add(new MoquWarning(method, entry.getKey(),
+                                    MoquWarning.NON_NUMERIC_STATUS.formatted(statusApiResponse.getKey())));
+                            specificWarning = true;
                             continue;
                         }
 
@@ -97,6 +110,10 @@ public class OpenAPIMoquImporter implements MoquImporter {
                         requestResponsePairs.putAll(getContentRequestResponsePairs(statusApiResponse, examplesOnPath,
                                 httpMethodOperation.getKey(), entry.getKey(), localSchemas));
                     }
+                }
+
+                if (requestResponsePairs.size() == pairsBefore && !specificWarning) {
+                    warnings.add(new MoquWarning(method, entry.getKey(), MoquWarning.NO_EXAMPLES));
                 }
             }
         }

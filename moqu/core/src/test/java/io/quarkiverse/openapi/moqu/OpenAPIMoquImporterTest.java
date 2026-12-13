@@ -224,4 +224,63 @@ class OpenAPIMoquImporterTest {
         org.assertj.core.api.Assertions.assertThat(body.isArray()).isTrue();
         org.assertj.core.api.Assertions.assertThat(body).hasSize(2);
     }
+
+    @Test
+    @DisplayName("Should not include the spec content in the parse error")
+    void shouldNotIncludeSpecContentInParseError() {
+        String content = "openapi: 3.0.3\ninfo:\n  version: SECRET-MARKER\n";
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> sut.parse(content))
+                .isInstanceOf(MoquParseException.class)
+                .message().doesNotContain("SECRET-MARKER");
+    }
+
+    @Test
+    @DisplayName("Should warn instead of failing when the spec has no paths")
+    void shouldWarnInsteadOfFailingWhenSpecHasNoPaths() {
+        Moqu moqu = sut.parse("openapi: 3.0.3\ninfo:\n  title: t\n  version: '1'\npaths: {}\n");
+
+        org.assertj.core.api.Assertions.assertThat(moqu.getRequestResponsePairs()).isEmpty();
+        org.assertj.core.api.Assertions.assertThat(moqu.getWarnings()).extracting(MoquWarning::reason)
+                .containsExactly(MoquWarning.NO_PATHS);
+    }
+
+    @Test
+    @DisplayName("Should warn for an operation without examples")
+    void shouldWarnForOperationWithoutExamples() {
+        Moqu moqu = sut.parse("""
+                openapi: 3.0.3
+                info:
+                  title: t
+                  version: '1'
+                paths:
+                  /users/{id}:
+                    put:
+                      parameters:
+                        - name: id
+                          in: path
+                          required: true
+                          schema:
+                            type: string
+                      responses:
+                        "200":
+                          description: Ok
+                          content:
+                            application/json:
+                              schema:
+                                type: object
+                """);
+
+        org.assertj.core.api.Assertions.assertThat(moqu.getWarnings())
+                .containsExactly(new MoquWarning("PUT", "/users/{id}", MoquWarning.NO_EXAMPLES));
+    }
+
+    @Test
+    @DisplayName("Should warn for a default response")
+    void shouldWarnForDefaultResponse() {
+        Moqu moqu = sut.parse(readContentFromFile("wiremock/default_response.yml"));
+
+        org.assertj.core.api.Assertions.assertThat(moqu.getWarnings()).extracting(MoquWarning::reason)
+                .contains(MoquWarning.NON_NUMERIC_STATUS.formatted("default"));
+    }
 }
