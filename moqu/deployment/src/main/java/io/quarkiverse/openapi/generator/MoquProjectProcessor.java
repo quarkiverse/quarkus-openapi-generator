@@ -3,70 +3,69 @@ package io.quarkiverse.openapi.generator;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Stream;
 
+import org.eclipse.microprofile.config.Config;
+import org.eclipse.microprofile.config.ConfigProvider;
 import org.jboss.logging.Logger;
 
 import io.quarkiverse.openapi.generator.items.MoquBuildItem;
 import io.quarkiverse.openapi.generator.items.MoquProjectBuildItem;
 import io.quarkiverse.openapi.generator.moqu.MoquConfig;
+import io.quarkiverse.openapi.generator.moqu.deployment.MoquSpec;
+import io.quarkiverse.openapi.generator.moqu.deployment.MoquSpecDiscovery;
 import io.quarkiverse.openapi.moqu.Moqu;
 import io.quarkiverse.openapi.moqu.OpenAPIMoquImporter;
+import io.quarkus.bootstrap.workspace.WorkspaceModule;
 import io.quarkus.deployment.IsDevelopment;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.HotDeploymentWatchedFileBuildItem;
+import io.quarkus.deployment.builditem.LaunchModeBuildItem;
+import io.quarkus.deployment.pkg.builditem.CurateOutcomeBuildItem;
+import io.quarkus.runtime.LaunchMode;
 import io.quarkus.runtime.util.ClassPathUtils;
 
 public class MoquProjectProcessor {
 
     private static final Logger LOGGER = Logger.getLogger(MoquProjectProcessor.class);
 
-    private static final Set<String> SUPPORTED_EXTENSIONS = Set.of("yaml", "yml", "json");
+    static final String CLIENT_INPUT_BASE_DIR = "quarkus.openapi-generator.client.input-base-dir";
 
     @BuildStep
-    MoquProjectBuildItem generate(MoquConfig config) {
-        try {
+    MoquProjectBuildItem generate(MoquConfig config, CurateOutcomeBuildItem curateOutcome, LaunchModeBuildItem launchMode)
+            throws IOException {
+        Config appConfig = ConfigProvider.getConfig();
+        MoquSpecDiscovery discovery = new MoquSpecDiscovery(key -> appConfig.getOptionalValue(key, String.class));
 
-            HashMap<String, MoquProjectBuildItem.File> filesMap = new HashMap<>();
-            ClassPathUtils.consumeAsPaths(config.resourceDir(), path -> {
-                try {
-                    boolean directory = Files.isDirectory(path);
-                    if (directory) {
-                        try (Stream<Path> pathStream = Files.find(path, Integer.MAX_VALUE,
-                                (p, a) -> Files.isRegularFile(p) && SUPPORTED_EXTENSIONS.contains(
-                                        getExtension(p.getFileName().toString())))) {
+        List<MoquSpec> specs = new ArrayList<>(
+                discovery.discover(clientRoots(curateOutcome, launchMode.getLaunchMode(), appConfig), List.of()));
+        // Moqu resources may live in a jar file system that is closed after the consumer returns: read them inside it.
+        ClassPathUtils.consumeAsPaths(config.resourceDir(), path -> {
+            if (Files.isDirectory(path)) {
+                specs.addAll(discovery.discover(List.of(), List.of(path)));
+            }
+        });
+        return new MoquProjectBuildItem(specs);
+    }
 
-                            pathStream.forEach(p -> {
-                                try {
-                                    String filename = p.getFileName().toString();
-
-                                    MoquProjectBuildItem.File moquFile = new MoquProjectBuildItem.File(
-                                            removeExtension(filename), getExtension(filename), Files.readString(p));
-
-                                    filesMap.put(filename, moquFile);
-
-                                } catch (IOException e) {
-                                    throw new RuntimeException(e);
-                                }
-                            });
-                        }
-                    }
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
-            });
-            return new MoquProjectBuildItem(filesMap);
-
-        } catch (IOException e) {
-            LOGGER.error("Was not possible to scan Moqu project files.", e);
-            throw new RuntimeException(e);
+    static List<Path> clientRoots(CurateOutcomeBuildItem curateOutcome, LaunchMode launchMode, Config appConfig) {
+        WorkspaceModule module = curateOutcome.getApplicationModel().getApplicationModule();
+        if (module == null || module.getModuleDir() == null) {
+            return List.of();
         }
+        Path moduleDir = module.getModuleDir().toPath();
+        List<Path> roots = new ArrayList<>();
+        roots.add(appConfig.getOptionalValue(CLIENT_INPUT_BASE_DIR, String.class)
+                .map(moduleDir::resolve)
+                .orElse(moduleDir.resolve("src").resolve("main").resolve("openapi")));
+        if (launchMode == LaunchMode.TEST) {
+            roots.add(moduleDir.resolve("src").resolve("test").resolve("openapi"));
+        }
+        return roots;
     }
 
     @BuildStep(onlyIf = { IsDevelopment.class })
@@ -85,15 +84,11 @@ public class MoquProjectProcessor {
 
         OpenAPIMoquImporter importer = new OpenAPIMoquImporter();
         moquProject.ifPresent(project -> {
-            for (Map.Entry<String, MoquProjectBuildItem.File> spec : project.specs().entrySet()) {
-
-                MoquProjectBuildItem.File moquFile = spec.getValue();
-
-                Moqu moqu = importer.parse(moquFile.content());
-
+            for (MoquSpec spec : project.specs()) {
+                Moqu moqu = importer.parse(spec.content());
                 moquMocks.produce(new MoquBuildItem(
-                        moquFile.filename(),
-                        moquFile.extension(),
+                        removeExtension(spec.id()),
+                        getExtension(spec.id()),
                         moqu));
             }
         });
