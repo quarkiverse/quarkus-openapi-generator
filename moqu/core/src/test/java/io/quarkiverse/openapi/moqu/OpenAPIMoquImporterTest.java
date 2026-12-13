@@ -293,4 +293,18 @@ class OpenAPIMoquImporterTest {
                 .contains("line 1, column")
                 .doesNotContain("SECRET-MARKER");
     }
+
+    @Test
+    @DisplayName("Should skip an unsupported example with a warning and keep the others")
+    void shouldSkipUnsupportedExampleWithWarning() {
+        Moqu moqu = sut.parse(readContentFromFile("wiremock/components_examples_ref.yml"));
+
+        org.assertj.core.api.Assertions.assertThat(moqu.getRequestResponsePairs()).singleElement()
+                .satisfies(p -> org.assertj.core.api.Assertions.assertThat(p.request().url()).isEqualTo("/users/2"));
+        org.assertj.core.api.Assertions.assertThat(moqu.getWarnings()).singleElement().satisfies(w -> {
+            org.assertj.core.api.Assertions.assertThat(w.method()).isEqualTo("GET");
+            org.assertj.core.api.Assertions.assertThat(w.path()).isEqualTo("/users/{id}");
+            org.assertj.core.api.Assertions.assertThat(w.reason()).startsWith("example 'john' skipped: ");
+        });
+    }
 }

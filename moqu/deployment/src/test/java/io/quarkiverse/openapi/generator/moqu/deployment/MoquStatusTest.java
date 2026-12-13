@@ -70,6 +70,10 @@ class MoquStatusTest {
                     public Optional<Integer> port() {
                         return Optional.empty();
                     }
+
+                    public Optional<Integer> testPort() {
+                        return Optional.empty();
+                    }
                 };
             }
 

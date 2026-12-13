@@ -7,9 +7,12 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
@@ -61,6 +64,22 @@ public final class MoquSpecDiscovery {
             }
         }
         return specs;
+    }
+
+    /**
+     * Keeps one spec per config key, since the key is both the mock path prefix and the REST client key.
+     * The first spec wins: client specs are discovered before Moqu-directory specs.
+     */
+    public static List<MoquSpec> withUniqueConfigKeys(List<MoquSpec> specs, Consumer<String> onConflict) {
+        Map<String, MoquSpec> byKey = new LinkedHashMap<>();
+        for (MoquSpec spec : specs) {
+            MoquSpec kept = byKey.putIfAbsent(spec.configKey(), spec);
+            if (kept != null) {
+                onConflict.accept("Moqu: %s and %s both map to config key '%s'; only %s is mocked".formatted(
+                        kept.file(), spec.file(), spec.configKey(), kept.file()));
+            }
+        }
+        return List.copyOf(byKey.values());
     }
 
     /**

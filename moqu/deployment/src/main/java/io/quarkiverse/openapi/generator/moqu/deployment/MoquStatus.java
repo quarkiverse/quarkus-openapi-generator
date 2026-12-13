@@ -40,7 +40,8 @@ public final class MoquStatus {
             String url, String profile) {
         Map<String, String> clientMessages = MoquClientWiring
                 .decide(specs, config, isPropertyPresent, url == null ? "" : url, profile).stream()
-                .collect(Collectors.toMap(MoquClientWiring.Decision::configKey, MoquClientWiring.Decision::message));
+                .collect(Collectors.toMap(MoquClientWiring.Decision::configKey, MoquClientWiring.Decision::message,
+                        (first, second) -> first));
         List<SpecRow> rows = specs.stream().map(item -> new SpecRow(
                 item.spec().id(),
                 item.stubCount(),

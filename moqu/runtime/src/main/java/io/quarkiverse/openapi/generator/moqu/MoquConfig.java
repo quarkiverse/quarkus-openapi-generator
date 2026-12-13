@@ -52,9 +52,16 @@ public interface MoquConfig {
         boolean enabled();
 
         /**
-         * The port of the embedded mock server. A free port is chosen when not set.
+         * The port of the embedded mock server in dev mode. A free port is chosen when not set.
          */
         Optional<Integer> port();
+
+        /**
+         * The port of the embedded mock server in tests. A free port is chosen when not set, so tests never
+         * collide with a dev mode instance.
+         */
+        @WithName("test-port")
+        Optional<Integer> testPort();
     }
 
     interface SpecConfig {

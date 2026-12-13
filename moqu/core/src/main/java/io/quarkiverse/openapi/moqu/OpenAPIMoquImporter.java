@@ -63,7 +63,11 @@ public class OpenAPIMoquImporter implements MoquImporter {
         }
 
         List<MoquWarning> warnings = new ArrayList<>();
-        return new Moqu(getRequestResponsePairs(openAPI, warnings), warnings);
+        try {
+            return new Moqu(getRequestResponsePairs(openAPI, warnings), warnings);
+        } catch (RuntimeException e) {
+            throw new MoquParseException("Cannot map OpenAPI v3 spec", List.of(String.valueOf(e.getMessage())));
+        }
     }
 
     private List<RequestResponsePair> getRequestResponsePairs(OpenAPI openAPI, List<MoquWarning> warnings) {
@@ -85,7 +89,7 @@ public class OpenAPIMoquImporter implements MoquImporter {
 
                 String method = httpMethodOperation.getKey().name();
                 int pairsBefore = requestResponsePairs.size();
-                boolean specificWarning = false;
+                int warningsBefore = warnings.size();
 
                 if (!Objects.isNull(httpMethodOperation.getValue().getResponses())) {
 
@@ -100,7 +104,6 @@ public class OpenAPIMoquImporter implements MoquImporter {
                         if (!isNumericStatus(statusApiResponse.getKey())) {
                             warnings.add(new MoquWarning(method, entry.getKey(),
                                     MoquWarning.NON_NUMERIC_STATUS.formatted(statusApiResponse.getKey())));
-                            specificWarning = true;
                             continue;
                         }
 
@@ -108,11 +111,11 @@ public class OpenAPIMoquImporter implements MoquImporter {
                                 ParameterType.PATH);
 
                         requestResponsePairs.putAll(getContentRequestResponsePairs(statusApiResponse, examplesOnPath,
-                                httpMethodOperation.getKey(), entry.getKey(), localSchemas));
+                                httpMethodOperation.getKey(), entry.getKey(), localSchemas, warnings));
                     }
                 }
 
-                if (requestResponsePairs.size() == pairsBefore && !specificWarning) {
+                if (requestResponsePairs.size() == pairsBefore && warnings.size() == warningsBefore) {
                     warnings.add(new MoquWarning(method, entry.getKey(), MoquWarning.NO_EXAMPLES));
                 }
             }
@@ -170,7 +173,7 @@ public class OpenAPIMoquImporter implements MoquImporter {
 
     private Map<Request, Response> getContentRequestResponsePairs(Map.Entry<String, ApiResponse> statusApiResponse,
             Map<String, Multimap<String, String>> parametersOnPath, PathItem.HttpMethod httpMethod, String url,
-            Map<String, Schema> localSchemas) {
+            Map<String, Schema> localSchemas, List<MoquWarning> warnings) {
         Map<Request, Response> requestResponseMap = new HashMap<>();
 
         ApiResponse apiResponse = statusApiResponse.getValue();
@@ -196,7 +199,14 @@ public class OpenAPIMoquImporter implements MoquImporter {
 
             examples.forEach((exampleName, example) -> {
 
-                String content = resolveContent(localSchemas, example);
+                String content;
+                try {
+                    content = resolveContent(localSchemas, example);
+                } catch (IllegalArgumentException e) {
+                    warnings.add(new MoquWarning(httpMethod.name(), url,
+                            MoquWarning.EXAMPLE_SKIPPED.formatted(exampleName, e.getMessage())));
+                    return;
+                }
 
                 Response response = new Response(
                         exampleName,

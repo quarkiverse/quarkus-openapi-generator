@@ -143,6 +143,10 @@ class MoquClientWiringTest {
                     public Optional<Integer> port() {
                         return Optional.empty();
                     }
+
+                    public Optional<Integer> testPort() {
+                        return Optional.empty();
+                    }
                 };
             }
 
@@ -156,5 +160,29 @@ class MoquClientWiringTest {
                 return specConfig;
             }
         };
+    }
+
+    @Test
+    void specThatCannotBeLoadedIsNotWiredAndSaysWhy() {
+        MoquSpec spec = new MoquSpec("users-api.yaml", "users_api_yaml", MoquSpec.Origin.CLIENT, Path.of("x"), "");
+        MoquBuildItem broken = new MoquBuildItem(spec, null,
+                new io.quarkiverse.openapi.moqu.MoquParseException("Cannot parse OpenAPI v3 spec", List.of()));
+
+        assertThat(decide(List.of(broken), nothingConfigured, "dev")).singleElement().satisfies(d -> {
+            assertThat(d.wired()).isFalse();
+            assertThat(d.reason()).isEqualTo(MoquClientWiring.Reason.PARSE_ERROR);
+            assertThat(d.message()).isEqualTo(
+                    "Moqu: users-api.yaml could not be loaded; REST client 'users_api_yaml' was not redirected to the mock");
+        });
+    }
+
+    @Test
+    void brokenSpecWithLastValidResultStaysWired() {
+        MoquBuildItem valid = client("users_api_yaml", 1);
+        MoquBuildItem brokenKeepingLastValid = new MoquBuildItem(valid.spec(), valid.moqu(),
+                new io.quarkiverse.openapi.moqu.MoquParseException("Cannot parse OpenAPI v3 spec", List.of()));
+
+        assertThat(decide(List.of(brokenKeepingLastValid), nothingConfigured, "dev")).singleElement()
+                .satisfies(d -> assertThat(d.wired()).isTrue());
     }
 }

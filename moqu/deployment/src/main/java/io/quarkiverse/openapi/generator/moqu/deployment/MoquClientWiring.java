@@ -20,6 +20,7 @@ final class MoquClientWiring {
     enum Reason {
         WIRED,
         NO_STUBS,
+        PARSE_ERROR,
         USER_URL,
         DISABLED
     }
@@ -47,6 +48,10 @@ final class MoquClientWiring {
             if (!config.wireClients() || (specConfig != null && !specConfig.wireClient())) {
                 decisions.add(new Decision(key, false, Reason.DISABLED,
                         "Moqu: REST client '%s' is not redirected to the mock (disabled by configuration)".formatted(key)));
+            } else if (item.moqu() == null && item.error() != null) {
+                decisions.add(new Decision(key, false, Reason.PARSE_ERROR,
+                        "Moqu: %s could not be loaded; REST client '%s' was not redirected to the mock".formatted(
+                                spec.id(), key)));
             } else if (item.stubCount() == 0) {
                 decisions.add(new Decision(key, false, Reason.NO_STUBS,
                         "Moqu: %s has no examples; REST client '%s' was not redirected to the mock".formatted(spec.id(),

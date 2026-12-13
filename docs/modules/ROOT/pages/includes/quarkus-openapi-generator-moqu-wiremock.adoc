@@ -57,7 +57,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-The port of the embedded mock server. A free port is chosen when not set.
+The port of the embedded mock server in dev mode. A free port is chosen when not set.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -65,6 +65,27 @@ Environment variable: env_var_with_copy_button:+++QUARKUS_OPENAPI_GENERATOR_MOQU
 endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_OPENAPI_GENERATOR_MOQU_DEVSERVICES_PORT+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-openapi-generator-moqu-wiremock_quarkus-openapi-generator-moqu-devservices-test-port]] [.property-path]##link:#quarkus-openapi-generator-moqu-wiremock_quarkus-openapi-generator-moqu-devservices-test-port[`+++quarkus.openapi-generator.moqu.devservices.test-port+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.openapi-generator.moqu.devservices.test-port+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The port of the embedded mock server in tests. A free port is chosen when not set, so tests never collide with a dev mode instance.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OPENAPI_GENERATOR_MOQU_DEVSERVICES_TEST_PORT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OPENAPI_GENERATOR_MOQU_DEVSERVICES_TEST_PORT+++`
 endif::add-copy-button-to-env-var[]
 --
 |int

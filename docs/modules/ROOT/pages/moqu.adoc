@@ -153,7 +153,7 @@ To mock a spec without generating a client, put it in `src/main/resources/openap
 
 * Edit a spec and send a request to your application: the mock reloads with the new examples, on the same port.
 * If a spec cannot be parsed, the application keeps running. Moqu logs the error and the mock keeps serving the last valid version of that spec.
-* To use a fixed port, set `quarkus.openapi-generator.moqu.devservices.port`. To turn the mock server off, set `quarkus.openapi-generator.moqu.devservices.enabled=false`.
+* To use fixed ports, set `quarkus.openapi-generator.moqu.devservices.port` for dev mode and `quarkus.openapi-generator.moqu.devservices.test-port` for tests. Tests use a free port unless you set `test-port`, so they never collide with a running dev mode. To turn the mock server off, set `quarkus.openapi-generator.moqu.devservices.enabled=false`.
 
 The **Moqu Wiremock** page in the Dev UI shows the mock server URL and, for each spec, its stubs, which REST client uses it, and the operations or errors that produced no stub.
 

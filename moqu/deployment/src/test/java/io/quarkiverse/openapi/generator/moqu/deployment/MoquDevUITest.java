@@ -2,6 +2,7 @@ package io.quarkiverse.openapi.generator.moqu.deployment;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.jboss.shrinkwrap.api.asset.StringAsset;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -11,12 +12,24 @@ import tools.jackson.databind.JsonNode;
 
 public class MoquDevUITest extends DevUIJsonRPCTest {
 
+    private static final int APP_PORT = freePort();
+
     @RegisterExtension
     static final QuarkusDevModeTest test = new QuarkusDevModeTest()
-            .withApplicationRoot(app -> app.addAsResource("moqu/users.yaml", "openapi/users.yaml"));
+            .withApplicationRoot(app -> app
+                    .addAsResource(new StringAsset("quarkus.http.port=" + APP_PORT), "application.properties")
+                    .addAsResource("moqu/users.yaml", "openapi/users.yaml"));
 
     public MoquDevUITest() {
-        super("quarkus-openapi-generator-moqu-wiremock");
+        super("quarkus-openapi-generator-moqu-wiremock", "http://localhost:" + APP_PORT);
+    }
+
+    private static int freePort() {
+        try (java.net.ServerSocket socket = new java.net.ServerSocket(0)) {
+            return socket.getLocalPort();
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 
     @Test

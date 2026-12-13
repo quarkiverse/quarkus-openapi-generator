@@ -5,7 +5,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.eclipse.microprofile.config.Config;
 import org.eclipse.microprofile.config.ConfigProvider;
@@ -14,9 +16,9 @@ import org.jboss.logging.Logger;
 import io.quarkiverse.openapi.generator.items.MoquBuildItem;
 import io.quarkiverse.openapi.generator.items.MoquProjectBuildItem;
 import io.quarkiverse.openapi.generator.moqu.MoquConfig;
+import io.quarkiverse.openapi.generator.moqu.deployment.MoquLastValid;
 import io.quarkiverse.openapi.generator.moqu.deployment.MoquSpec;
 import io.quarkiverse.openapi.generator.moqu.deployment.MoquSpecDiscovery;
-import io.quarkiverse.openapi.moqu.MoquParseException;
 import io.quarkiverse.openapi.moqu.OpenAPIMoquImporter;
 import io.quarkus.bootstrap.workspace.WorkspaceModule;
 import io.quarkus.deployment.IsDevServicesSupportedByLaunchMode;
@@ -32,6 +34,9 @@ import io.quarkus.runtime.util.ClassPathUtils;
 public class MoquProjectProcessor {
 
     private static final Logger LOGGER = Logger.getLogger(MoquProjectProcessor.class);
+
+    /** Survives dev-mode restarts, which keep the deployment class loader. */
+    private static final Map<LaunchMode, MoquLastValid> LAST_VALID = new ConcurrentHashMap<>();
 
     static final String CLIENT_INPUT_BASE_DIR = "quarkus.openapi-generator.client.input-base-dir";
 
@@ -49,7 +54,7 @@ public class MoquProjectProcessor {
                 specs.addAll(discovery.discover(List.of(), List.of(path)));
             }
         });
-        return new MoquProjectBuildItem(specs);
+        return new MoquProjectBuildItem(MoquSpecDiscovery.withUniqueConfigKeys(specs, LOGGER::error));
     }
 
     static List<Path> clientRoots(CurateOutcomeBuildItem curateOutcome, LaunchMode launchMode, Config appConfig) {
@@ -76,7 +81,12 @@ public class MoquProjectProcessor {
                 watchedPaths.produce(new HotDeploymentWatchedFileBuildItem(path.toString(), Files.isDirectory(path)));
             }
         });
-        for (Path root : clientRoots(curateOutcome, launchMode.getLaunchMode(), ConfigProvider.getConfig())) {
+        // Absolute paths are watched by their own modification time, so watch each spec file, not only the directory.
+        List<Path> clientRoots = clientRoots(curateOutcome, launchMode.getLaunchMode(), ConfigProvider.getConfig());
+        for (MoquSpec spec : new MoquSpecDiscovery(key -> Optional.empty()).discover(clientRoots, List.of())) {
+            watchedPaths.produce(new HotDeploymentWatchedFileBuildItem(spec.file().toAbsolutePath().toString(), true));
+        }
+        for (Path root : clientRoots) {
             if (Files.isDirectory(root)) {
                 watchedPaths.produce(new HotDeploymentWatchedFileBuildItem(root.toAbsolutePath().toString(), true));
             }
@@ -84,16 +94,18 @@ public class MoquProjectProcessor {
     }
 
     @BuildStep(onlyIf = IsDevServicesSupportedByLaunchMode.class)
-    void consume(Optional<MoquProjectBuildItem> moquProject, BuildProducer<MoquBuildItem> moquMocks) {
+    void consume(Optional<MoquProjectBuildItem> moquProject, LaunchModeBuildItem launchMode,
+            BuildProducer<MoquBuildItem> moquMocks) {
         OpenAPIMoquImporter importer = new OpenAPIMoquImporter();
+        MoquLastValid lastValid = LAST_VALID.computeIfAbsent(launchMode.getLaunchMode(), mode -> new MoquLastValid());
         moquProject.ifPresent(project -> {
             for (MoquSpec spec : project.specs()) {
-                try {
-                    moquMocks.produce(new MoquBuildItem(spec, importer.parse(spec.content()), null));
-                } catch (MoquParseException e) {
-                    LOGGER.errorf("Moqu: cannot load spec %s: %s", spec.id(), e.getMessage());
-                    moquMocks.produce(new MoquBuildItem(spec, null, e));
+                MoquBuildItem item = lastValid.resolve(spec, () -> importer.parse(spec.content()));
+                if (item.error() != null) {
+                    LOGGER.errorf("Moqu: cannot load spec %s: %s%s", spec.id(), item.error().getMessage(),
+                            item.moqu() != null ? " (still serving its last valid version)" : "");
                 }
+                moquMocks.produce(item);
             }
         });
     }

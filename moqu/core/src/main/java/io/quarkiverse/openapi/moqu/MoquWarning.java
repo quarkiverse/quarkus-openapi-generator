@@ -12,4 +12,5 @@ public record MoquWarning(String method, String path, String reason) {
     public static final String NO_EXAMPLES = "no examples";
     public static final String NON_NUMERIC_STATUS = "non-numeric status code ignored: %s";
     public static final String NO_PATHS = "spec has no paths";
+    public static final String EXAMPLE_SKIPPED = "example '%s' skipped: %s";
 }

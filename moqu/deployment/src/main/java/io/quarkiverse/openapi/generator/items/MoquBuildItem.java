@@ -6,7 +6,8 @@ import io.quarkiverse.openapi.moqu.MoquParseException;
 import io.quarkus.builder.item.MultiBuildItem;
 
 /**
- * A spec Moqu mocks, with its parse result: either {@link #moqu()} or {@link #error()} is set.
+ * A spec Moqu mocks. {@link #moqu()} is what gets served; {@link #error()} is set when the current file cannot be
+ * parsed, in which case {@link #moqu()} is its last valid version, or {@code null} if there was none.
  */
 public final class MoquBuildItem extends MultiBuildItem {
 

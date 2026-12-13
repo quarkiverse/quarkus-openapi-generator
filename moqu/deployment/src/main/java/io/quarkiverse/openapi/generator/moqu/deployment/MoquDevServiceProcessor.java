@@ -15,6 +15,7 @@ import io.quarkus.deployment.IsDevServicesSupportedByLaunchMode;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.DevServicesResultBuildItem;
 import io.quarkus.deployment.builditem.LaunchModeBuildItem;
+import io.quarkus.runtime.LaunchMode;
 import io.quarkus.runtime.configuration.ConfigUtils;
 
 /**
@@ -39,6 +40,7 @@ public class MoquDevServiceProcessor {
         int stubCount = mappings.values().stream().mapToInt(List::size).sum();
 
         String profile = launchMode.getLaunchMode().getDefaultProfile();
+        Optional<Integer> port = port(config.devServices(), launchMode.getLaunchMode());
         // Quarkus reuses a running service with its first config, so the wired clients are part of its identity:
         // when they change, the server restarts and the client URLs are injected again.
         List<String> wiredClients = MoquClientWiring
@@ -56,8 +58,8 @@ public class MoquDevServiceProcessor {
                 .feature(FEATURE)
                 .serviceName("moqu")
                 .description("Moqu mock server (WireMock)")
-                .serviceConfig(new ServiceIdentity(config.devServices().port(), wiredClients))
-                .startable(() -> new MoquWiremockServer(config.devServices().port()))
+                .serviceConfig(new ServiceIdentity(port, wiredClients))
+                .startable(() -> new MoquWiremockServer(port))
                 .postStartHook(server -> {
                     running = server;
                     server.replaceMappings(mappings);
@@ -74,6 +76,13 @@ public class MoquDevServiceProcessor {
                     return injected;
                 })
                 .build();
+    }
+
+    /**
+     * Dev mode and continuous testing run side by side, so tests never use the dev port.
+     */
+    static Optional<Integer> port(MoquConfig.DevServices devServices, LaunchMode launchMode) {
+        return launchMode == LaunchMode.TEST ? devServices.testPort() : devServices.port();
     }
 
     private static void log(MoquClientWiring.Decision decision) {

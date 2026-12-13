@@ -118,4 +118,15 @@ class MoquSpecDiscoveryTest {
         Files.createDirectories(file.getParent());
         Files.writeString(file, "openapi: 3.0.3\n");
     }
+
+    @Test
+    void duplicateConfigKeyKeepsTheClientSpecAndReportsTheConflict() {
+        MoquSpec client = new MoquSpec("users.yaml", "users_yaml", MoquSpec.Origin.CLIENT, tmp.resolve("a"), "");
+        MoquSpec moqu = new MoquSpec("users.yaml", "users_yaml", MoquSpec.Origin.MOQU, tmp.resolve("b"), "");
+        java.util.List<String> conflicts = new java.util.ArrayList<>();
+
+        assertThat(MoquSpecDiscovery.withUniqueConfigKeys(List.of(client, moqu), conflicts::add)).containsExactly(client);
+        assertThat(conflicts).singleElement().asString()
+                .contains("users_yaml").contains(tmp.resolve("a").toString()).contains(tmp.resolve("b").toString());
+    }
 }
