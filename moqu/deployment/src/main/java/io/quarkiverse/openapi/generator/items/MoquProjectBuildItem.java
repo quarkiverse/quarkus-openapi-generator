@@ -1,22 +1,19 @@
 package io.quarkiverse.openapi.generator.items;
 
-import java.util.Collections;
-import java.util.Map;
+import java.util.List;
 
+import io.quarkiverse.openapi.generator.moqu.deployment.MoquSpec;
 import io.quarkus.builder.item.SimpleBuildItem;
 
 public final class MoquProjectBuildItem extends SimpleBuildItem {
 
-    private final Map<String, File> specs;
+    private final List<MoquSpec> specs;
 
-    public MoquProjectBuildItem(Map<String, File> specs) {
-        this.specs = specs;
+    public MoquProjectBuildItem(List<MoquSpec> specs) {
+        this.specs = List.copyOf(specs);
     }
 
-    public Map<String, File> specs() {
-        return Collections.unmodifiableMap(specs);
-    }
-
-    public record File(String filename, String extension, String content) {
+    public List<MoquSpec> specs() {
+        return specs;
     }
 }

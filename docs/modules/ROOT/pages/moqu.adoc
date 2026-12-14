@@ -2,15 +2,12 @@
 
 include::./includes/attributes.adoc[]
 
-The **OpenAPI Generator Moqu extension** converts an OpenAPI specification into a mock representation. This mock can then be mapped to the link:https://wiremock.org/[WireMock] for further use, providing a way to simulate APIs for testing and development purposes.
-
-[NOTE]
-====
-Currently, this extension supports only link:https://wiremock.org/[WireMock] definitions.
-====
+The **OpenAPI Generator Moqu extension** turns the examples in your OpenAPI specs into a live mock server in dev mode and in tests. The mock runs inside your application's JVM on top of link:https://wiremock.org/[WireMock], so you do not need Docker or a container.
 
 [[getting-started]]
 == Getting Started
+
+Add the extension:
 
 [source,xml]
 ----
@@ -21,188 +18,176 @@ Currently, this extension supports only link:https://wiremock.org/[WireMock] def
 </dependency>
 ----
 
-Now, create the following OpenAPI specification file under your `src/resources/openapi` directory:
+Put the spec of the API you want to mock in `src/main/openapi`, with examples for the requests and responses:
 
 [source,yaml]
-.src/main/resources/openapi/hello.yaml
-----
-openapi: 3.0.3
-servers:
-  - url: http://localhost:8888
-info:
-  version: 999-SNAPSHOT
-  title: Get framework by ID
-paths:
-  "/frameworks/{id}":
-    get:
-      parameters:
-        - name: id
-          in: path
-          examples:
-            quarkus:
-              value: 1
-      responses:
-        200:
-          content:
-            "application/json":
-              examples:
-                quarkus:
-                  $ref: "#/components/schemas/Framework"
-          description: Ok
-components:
-  schemas:
-    Framework:
-      type: object
-      properties:
-        name:
-          type: string
-          example: "Quarkus"
-        versions:
-          type: array
-          example: ["999-SNAPSHOT", "3.15.1"]
-        supportsJava:
-          type: boolean
-          example: true
-        contributors:
-          type: integer
-          example: 1000
-        rules:
-          type: object
-          example:
-            hello: world
-----
-
-Execute now your application on Dev mode, and access the Dev UI for getting you wiremock stubbing:
-
-image::moqu-devui-card-framework.png[alt=Moque Dev UI card,width=640,height=480]
-
-Click on `Moqu Wiremock`, you will se a table containing all wiremock definitions:
-
-image::table-wiremock.png[alt=Wiremock mappings table,width=640,height=480]
-
-Now, you can `see` or `download` the Wiremock stubbing.
-
-== Request matching
-
-The Moqu extension uses the request and response examples defined in the OpenAPI Specification to determine the appropriate response for a specific request, creating a corresponding request/response pair.
-
-Example:
-
-[source,yaml]
+.src/main/openapi/users-api.yaml
 ----
 openapi: 3.0.3
 info:
-  title: "Users API"
-  version: 1.0.0-alpha
-servers:
-  - url: http://localhost:8888
+  title: Users API
+  version: 1.0.0
 paths:
   /users/{id}:
     get:
-      description: Get user by ID
       parameters:
         - name: id
           in: path
           required: true
           schema:
-            type: number
+            type: integer
           examples:
-            john: <1>
-              value: 1 <2>
+            john: # <1>
+              value: 1
+            ghost:
+              value: 99
       responses:
         "200":
           description: Ok
           content:
-            "application/json":
+            application/json:
               examples:
-                john: <3>
+                john: # <2>
                   value:
-                    '{"id": 1, "name": "John Doe"}'
-----
-
-<1> Defines an example named `john` for request
-<2> Maps the request for path `/users/1` should use the response named as `john`
-<3> Defines an example named `john` for response
-
-
-In other words, if the user accesses `/users/1`, the response will be the one mapped for the `john` example in response.
-
-The Wiremock definition using the OpenAPI specification above, looks something like this:
-
-[source,json]
-----
-{
-  "mappings": [
-        {
-          "request": {
-          "method": "GET",
-          "url": "/users/1"
-        },
-          "response": {
-          "status": 200,
-          "body": "{\"name\":\"John\",\"age\": 80}",
-          "headers": {}
-        }
-      }
-  ]
-}
-----
-
-=== Response as Schema
-
-You can use the `$ref` to reference a schema for mapping a response:
-
-[source,yaml]
-----
-paths:
-  "/users/{id}":
-    get:
-      parameters:
-        - name: id
-          in: path
-          examples:
-            alice:
-              value: 1
-      responses:
-        200:
+                    id: 1
+                    name: John Doe
+        "404":
+          description: Not found
           content:
-            "application/json":
+            application/json:
               examples:
-                alice:
-                  $ref: "#/components/schemas/User"
-          description: Ok
-components:
-  schemas:
-    User:
-      type: object
-      properties:
-        name:
-          type: string
-          example: "Alice"
-        age:
-          type: number
-          example: 80
+                ghost:
+                  value:
+                    message: not found
+----
+<1> A request example named `john`: `GET /users/1`.
+<2> The response example with the same name answers that request.
+
+Start the application with `quarkus dev`. Moqu starts the mock server and logs its URL:
+
+[source]
+----
+INFO  Moqu mock server started at http://localhost:54321 (1 specs, 2 stubs)
 ----
 
-The Wiremock definition using the OpenAPI specification above, looks something like this:
+Each spec is served under its own prefix, here `/users_api_yaml`:
 
-[source,json]
+[source,bash]
 ----
-{
-    "mappings": [
-        {
-            "request": {
-                "method": "GET",
-                "url": "/users/1"
-            },
-            "response": {
-                "status": 200,
-                "body": "{\"name\":\"Alice\",\"age\":80}",
-                "headers": {}
-            }
-        }
-    ]
-}
+$ curl http://localhost:54321/users_api_yaml/users/1
+{"id":1,"name":"John Doe"}
+
+$ curl -i http://localhost:54321/users_api_yaml/users/99
+HTTP/1.1 404 Not Found
+...
+{"message":"not found"}
+----
+
+The same mock answers in `@QuarkusTest`, with no extra configuration. Inject its URL with `@ConfigProperty(name = "quarkus.openapi-generator.moqu.url")`.
+
+[[request-matching]]
+== Request matching
+
+Moqu pairs request and response examples by name. A path parameter example named `john` with the value `1` and a response example named `john` become one stub: `GET /users/1` returns that response, with its status code and a `Content-Type` header taken from the media type.
+
+* Write example values as YAML or JSON objects and arrays; Moqu serializes them as JSON. Plain strings are returned as they are.
+* A response without `content`, such as `204`, returns that status with an empty body.
+* An operation with a response example and no path parameters, such as `GET /users`, answers at its path.
+* Use `$ref: "#/components/schemas/<Name>"` in a response example to build the body from the `example` values of that schema's properties.
+* Responses with a non-numeric status, such as `default`, do not produce stubs.
+
+Operations that produce no stub are listed in the Dev UI with the reason.
+
+[[mock-urls]]
+== Where the specs go and where the mock answers
+
+Moqu mocks the specs in `src/main/openapi`, plus `src/test/openapi` in tests. You can also keep specs in `src/main/resources/openapi` (change it with `quarkus.openapi-generator.moqu.resource-dir`).
+
+The mock server URL is available as `quarkus.openapi-generator.moqu.url`. Each spec is served under its config key:
+
+----
+${quarkus.openapi-generator.moqu.url}/<config-key>/<path>
+----
+
+* For a spec in `src/main/openapi`, the config key is the file name with every non-alphanumeric character replaced by `_`: `users-api.yaml` becomes `users_api_yaml`.
+* For a spec in `src/main/resources/openapi`, it is the path relative to that directory, the same way: `billing/invoices.yaml` becomes `billing_invoices_yaml`.
+
+[[client-wiring]]
+== Generated REST clients
+
+If your application generates REST clients with the xref:client.adoc[OpenAPI Generator client extension], Moqu points them at the mock. Add the client extension next to Moqu:
+
+[source,xml]
+----
+<dependency>
+    <groupId>io.quarkiverse.openapi.generator</groupId>
+    <artifactId>quarkus-openapi-generator</artifactId>
+    <version>{project-version}</version>
+</dependency>
+----
+
+Both extensions read `src/main/openapi`, so the same spec generates the client and feeds the mock. Moqu also honors `quarkus.openapi-generator.client.input-base-dir`, `include`, `exclude`, and `quarkus.openapi-generator.client.spec.<spec>.config-key`, so the mock uses the client's config key.
+
+When the application starts, Moqu logs where each client goes:
+
+[source]
+----
+INFO  Moqu: REST client 'users_api_yaml' -> http://localhost:54321/users_api_yaml
+----
+
+The generated client now returns the examples, in dev mode and in `@QuarkusTest`:
+
+[source,java]
+----
+@RestClient
+DefaultApi usersApi;
+
+usersApi.usersIdGet(1).readEntity(String.class); // {"id":1,"name":"John Doe"}
+usersApi.usersIdGet(99);                          // WebApplicationException with status 404
+----
+
+Add a response `schema` to the spec to get typed models instead of a `Response`, and an `operationId` and `tags` to name the interface and its methods.
+
+Moqu sets `quarkus.rest-client.<config-key>.url` to the spec's mock, with these rules:
+
+* **A URL you configure wins.** If `quarkus.rest-client.<config-key>.url` or `.uri` is set, with or without a profile, the client keeps it. Moqu logs the line to add if you want that client to use the mock:
++
+[source,properties]
+----
+%dev.quarkus.rest-client.users_api_yaml.url=${quarkus.openapi-generator.moqu.url}/users_api_yaml
+----
+* **A spec without examples is not wired.** The client keeps its URL and Moqu logs a warning.
+* To keep every client on its own URL, set `quarkus.openapi-generator.moqu.wire-clients=false`. For a single client, set `quarkus.openapi-generator.moqu.spec."<config-key>".wire-client=false`.
+
+[[dev-mode]]
+== Dev mode
+
+* Edit a spec and send a request to your application: the mock reloads with the new examples, on the same port.
+* If a spec cannot be parsed, the application keeps running. Moqu logs the error and stops mocking that spec until you fix it, and its REST client is no longer redirected to the mock.
+* To use fixed ports, set `quarkus.openapi-generator.moqu.devservices.port` for dev mode and `quarkus.openapi-generator.moqu.devservices.test-port` for tests. Tests use a free port unless you set `test-port`, so they never collide with a running dev mode. To turn the mock server off, set `quarkus.openapi-generator.moqu.devservices.enabled=false`.
+
+Open the **Moqu Wiremock** page in the Dev UI and pick a spec. The header shows the spec's mock URL and badges for its REST client and its problems; hover a badge for details.
+
+* **Endpoints** lists each operation with its examples. Select an example to prefill the request, edit the path if you want, and click **Send** to see the response. **Copy curl**, **View WireMock mapping** and **Download mappings** work on the selected spec. Operations without a stub show why.
++
+image::moqu-devui-endpoints.png[alt=Endpoints tab with the john example sent and its JSON response,width=800]
+
+* **Contract** edits the spec file in `src/`. Click **Validate** to check it, then **Save**: the mock reloads with your changes. Saving a spec that cannot be parsed asks for confirmation, because the REST client generator reads the same file.
++
+image::moqu-devui-contract.png[alt=Contract tab editing src/main/openapi/users-api.yaml,width=800]
+
+* **Call log** lists the requests the mock received, newest first, with the example that answered. A request without a stub shows the closest one and what did not match.
++
+image::moqu-devui-call-log.png[alt=Call log with a 200 answered by john and a 404 showing the closest stub and the URL mismatch,width=800]
+
+[[wiremock-mappings]]
+== Exporting the WireMock mappings
+
+The stubs are regular WireMock mappings. Get them from the mock server's admin API, for example to reuse them with a standalone WireMock:
+
+[source,bash]
+----
+curl http://localhost:54321/__admin/mappings
 ----
 
 == Configuration Properties

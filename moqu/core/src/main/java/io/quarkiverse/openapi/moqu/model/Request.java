@@ -11,6 +11,12 @@ import java.util.Collection;
  * @param exampleName the name of the example associated with the request.
  * @param accept the "Accept" header, which specifies the expected response format.
  * @param parameters the list of parameters to be included in the request.
+ * @param path the OpenAPI path template of the operation (e.g. {@code /users/{id}}).
  */
-public record Request(String url, String httpMethod, String exampleName, Header accept, Collection<Parameter> parameters) {
+public record Request(String url, String httpMethod, String exampleName, Header accept, Collection<Parameter> parameters,
+        String path) {
+
+    public Request(String url, String httpMethod, String exampleName, Header accept, Collection<Parameter> parameters) {
+        this(url, httpMethod, exampleName, accept, parameters, url);
+    }
 }

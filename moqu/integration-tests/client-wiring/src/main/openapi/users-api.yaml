@@ -1,0 +1,52 @@
+openapi: 3.0.3
+info:
+  title: Users API
+  version: 1.0.0
+servers:
+  - url: http://localhost:9
+paths:
+  /users/{id}:
+    get:
+      operationId: getUserById
+      tags:
+        - users
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          examples:
+            john:
+              value: 1
+            ghost:
+              value: 99
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+              examples:
+                john:
+                  value:
+                    id: 1
+                    name: John Doe
+        "404":
+          description: Not found
+          content:
+            application/json:
+              examples:
+                ghost:
+                  value:
+                    message: not found
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string

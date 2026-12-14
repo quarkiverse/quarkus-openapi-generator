@@ -17,10 +17,12 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.google.common.base.Strings;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
 
+import io.quarkiverse.openapi.moqu.marshall.ObjectMapperFactory;
 import io.quarkiverse.openapi.moqu.model.Header;
 import io.quarkiverse.openapi.moqu.model.Request;
 import io.quarkiverse.openapi.moqu.model.RequestResponsePair;
@@ -40,6 +42,7 @@ public class OpenAPIMoquImporter implements MoquImporter {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(OpenAPIMoquImporter.class);
     private static final String HTTP_HEADER_ACCEPT = "Accept";
+    private static final String HTTP_HEADER_CONTENT_TYPE = "Content-Type";
     private static final String REFERENCE_PREFIX = "#/components/schemas/";
 
     @Override
@@ -55,27 +58,38 @@ public class OpenAPIMoquImporter implements MoquImporter {
 
         OpenAPI openAPI = swaggerParseResult.getOpenAPI();
 
-        if (Objects.isNull(openAPI)) {
-            throw new IllegalArgumentException("Cannot parse OpenAPI V3 content: " + content);
+        if (Objects.isNull(openAPI) || Objects.isNull(openAPI.getPaths())) {
+            throw new MoquParseException("Cannot parse OpenAPI v3 spec", swaggerParseResult.getMessages());
         }
 
-        return new Moqu(
-                getRequestResponsePairs(openAPI));
+        List<MoquWarning> warnings = new ArrayList<>();
+        try {
+            return new Moqu(getRequestResponsePairs(openAPI, warnings), warnings);
+        } catch (RuntimeException e) {
+            throw new MoquParseException("Cannot map OpenAPI v3 spec", List.of(String.valueOf(e.getMessage())));
+        }
     }
 
-    private List<RequestResponsePair> getRequestResponsePairs(OpenAPI openAPI) {
+    private List<RequestResponsePair> getRequestResponsePairs(OpenAPI openAPI, List<MoquWarning> warnings) {
         Map<Request, Response> requestResponsePairs = new HashMap<>();
 
         Map<String, Schema> localSchemas = getSchemas(openAPI);
 
-        Set<Map.Entry<String, PathItem>> entries = Optional.ofNullable(openAPI.getPaths())
-                .orElseThrow(IllegalArgumentException::new)
-                .entrySet();
+        if (openAPI.getPaths().isEmpty()) {
+            warnings.add(new MoquWarning(null, null, MoquWarning.NO_PATHS));
+            return List.of();
+        }
+
+        Set<Map.Entry<String, PathItem>> entries = openAPI.getPaths().entrySet();
 
         for (Map.Entry<String, PathItem> entry : entries) {
 
             for (Map.Entry<PathItem.HttpMethod, Operation> httpMethodOperation : entry.getValue().readOperationsMap()
                     .entrySet()) {
+
+                String method = httpMethodOperation.getKey().name();
+                int pairsBefore = requestResponsePairs.size();
+                int warningsBefore = warnings.size();
 
                 if (!Objects.isNull(httpMethodOperation.getValue().getResponses())) {
 
@@ -87,13 +101,22 @@ public class OpenAPIMoquImporter implements MoquImporter {
                         if (Objects.isNull(statusApiResponse.getValue())) {
                             continue;
                         }
+                        if (!isNumericStatus(statusApiResponse.getKey())) {
+                            warnings.add(new MoquWarning(method, entry.getKey(),
+                                    MoquWarning.NON_NUMERIC_STATUS.formatted(statusApiResponse.getKey())));
+                            continue;
+                        }
 
                         Map<String, Multimap<String, String>> examplesOnPath = extractParameters(httpMethodOperation.getValue(),
                                 ParameterType.PATH);
 
                         requestResponsePairs.putAll(getContentRequestResponsePairs(statusApiResponse, examplesOnPath,
-                                httpMethodOperation.getKey(), entry.getKey(), localSchemas));
+                                httpMethodOperation.getKey(), entry.getKey(), localSchemas, warnings));
                     }
+                }
+
+                if (requestResponsePairs.size() == pairsBefore && warnings.size() == warningsBefore) {
+                    warnings.add(new MoquWarning(method, entry.getKey(), MoquWarning.NO_EXAMPLES));
                 }
             }
         }
@@ -107,6 +130,10 @@ public class OpenAPIMoquImporter implements MoquImporter {
             return Map.of();
         }
         return Objects.requireNonNullElse(openAPI.getComponents().getSchemas(), Map.of());
+    }
+
+    private static boolean isNumericStatus(String status) {
+        return status != null && status.matches("\\d{3}");
     }
 
     private int tryGetStatusCode(Map.Entry<String, ApiResponse> statusApiResponse) {
@@ -146,12 +173,24 @@ public class OpenAPIMoquImporter implements MoquImporter {
 
     private Map<Request, Response> getContentRequestResponsePairs(Map.Entry<String, ApiResponse> statusApiResponse,
             Map<String, Multimap<String, String>> parametersOnPath, PathItem.HttpMethod httpMethod, String url,
-            Map<String, Schema> localSchemas) {
+            Map<String, Schema> localSchemas, List<MoquWarning> warnings) {
         Map<Request, Response> requestResponseMap = new HashMap<>();
 
         ApiResponse apiResponse = statusApiResponse.getValue();
 
         int statusCode = tryGetStatusCode(statusApiResponse);
+
+        if (apiResponse.getContent() == null) {
+            for (Map.Entry<String, Multimap<String, String>> pathExample : parametersOnPath.entrySet()) {
+                String exampleName = pathExample.getKey();
+                List<io.quarkiverse.openapi.moqu.model.Parameter> reqParams = toPathParameters(pathExample.getValue());
+                Response response = new Response(exampleName, null, statusCode, null, List.of());
+                Request request = new Request(resolveUrlParameters(url, reqParams), httpMethod.name(), exampleName,
+                        null, reqParams, url);
+                requestResponseMap.put(request, response);
+            }
+            return requestResponseMap;
+        }
 
         for (Map.Entry<String, MediaType> entry : apiResponse.getContent().entrySet()) {
             String contentType = entry.getKey();
@@ -160,27 +199,24 @@ public class OpenAPIMoquImporter implements MoquImporter {
 
             examples.forEach((exampleName, example) -> {
 
-                String content = resolveContent(localSchemas, example);
+                String content;
+                try {
+                    content = resolveContent(localSchemas, example);
+                } catch (IllegalArgumentException e) {
+                    warnings.add(new MoquWarning(httpMethod.name(), url,
+                            MoquWarning.EXAMPLE_SKIPPED.formatted(exampleName, e.getMessage())));
+                    return;
+                }
 
                 Response response = new Response(
                         exampleName,
                         mediaType,
                         statusCode,
                         content,
-                        List.of());
+                        List.of(new Header(HTTP_HEADER_CONTENT_TYPE, List.of(contentType))));
 
-                Multimap<String, String> onPath = parametersOnPath.get(exampleName);
-                List<io.quarkiverse.openapi.moqu.model.Parameter> reqParams = new ArrayList<>();
-
-                if (onPath != null) {
-                    for (Map.Entry<String, String> paramEntry : onPath.entries()) {
-                        io.quarkiverse.openapi.moqu.model.Parameter parameter = new io.quarkiverse.openapi.moqu.model.Parameter(
-                                paramEntry.getKey(),
-                                paramEntry.getValue(),
-                                ParameterType.PATH);
-                        reqParams.add(parameter);
-                    }
-                }
+                List<io.quarkiverse.openapi.moqu.model.Parameter> reqParams = toPathParameters(
+                        parametersOnPath.get(exampleName));
 
                 List<io.quarkiverse.openapi.moqu.model.Parameter> parameters = reqParams.stream()
                         .filter(reqParam -> reqParam.where().equals(ParameterType.PATH)).toList();
@@ -190,12 +226,24 @@ public class OpenAPIMoquImporter implements MoquImporter {
                         httpMethod.name(),
                         exampleName,
                         new Header(HTTP_HEADER_ACCEPT, List.of(contentType)),
-                        reqParams);
+                        reqParams,
+                        url);
                 requestResponseMap.put(request, response);
             });
         }
 
         return requestResponseMap;
+    }
+
+    private static List<io.quarkiverse.openapi.moqu.model.Parameter> toPathParameters(Multimap<String, String> onPath) {
+        List<io.quarkiverse.openapi.moqu.model.Parameter> reqParams = new ArrayList<>();
+        if (onPath != null) {
+            for (Map.Entry<String, String> paramEntry : onPath.entries()) {
+                reqParams.add(new io.quarkiverse.openapi.moqu.model.Parameter(
+                        paramEntry.getKey(), paramEntry.getValue(), ParameterType.PATH));
+            }
+        }
+        return reqParams;
     }
 
     private String resolveContent(Map<String, Schema> localSchemas, Example example) {
@@ -236,10 +284,14 @@ public class OpenAPIMoquImporter implements MoquImporter {
         if (object instanceof String) {
             return (String) object;
         }
-        if (object instanceof Integer) {
-            return String.valueOf((Integer) object);
+        if (object == null) {
+            return null;
         }
-        throw new IllegalArgumentException("Object is not a String");
+        try {
+            return ObjectMapperFactory.getInstance().writeValueAsString(object);
+        } catch (JsonProcessingException e) {
+            throw new IllegalArgumentException("Cannot serialize example value as JSON", e);
+        }
     }
 
     private static String generateResponseBodyFromRefSchema(final Schema<?> schema) {

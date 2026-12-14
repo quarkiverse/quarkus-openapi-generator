@@ -3,7 +3,7 @@
 * xref:server.adoc[Server Generator]
     - xref:apicurio.adoc[Apicurio Tool]
     - xref:openapitools.adoc[OpenAPITools Tool]
-* xref:moqu.adoc[Moqu Wiremock Generator]
+* xref:moqu.adoc[Moqu Mock Server]
 * Migration Guides
     - xref:migration-2.x-to-3.0.adoc[2.x to 3.0.0]
     - xref:migration-2.19-to-2.20.adoc[2.19.x to 2.20.0]

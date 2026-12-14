@@ -173,6 +173,7 @@
       <modules>
         <module>client/integration-tests</module>
         <module>server/integration-tests</module>
+        <module>moqu/integration-tests</module>
       </modules>
     </profile>
   </profiles>
