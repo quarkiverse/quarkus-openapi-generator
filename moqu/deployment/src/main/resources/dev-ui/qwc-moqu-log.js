@@ -28,7 +28,7 @@ export class QwcMoquLog extends LitElement {
             align-items: center;
         }
         vaadin-grid {
-            flex: 1;
+            flex: none;
         }
         .mono {
             font-family: var(--lumo-font-family-monospace, monospace);
@@ -110,7 +110,7 @@ export class QwcMoquLog extends LitElement {
                 <vaadin-button theme="tertiary" @click="${this._clear}">Clear</vaadin-button>
                 <span class="muted">Updates every 2 seconds</span>
             </div>
-            <vaadin-grid .items="${calls}" theme="no-border row-stripes"
+            <vaadin-grid .items="${calls}" theme="no-border row-stripes" all-rows-visible
                 .detailsOpenedItems="${calls.filter(c => c.nearMiss)}"
                 ${gridRowDetailsRenderer(call => this._renderDetails(call), [])}>
                 <vaadin-grid-column header="Time" path="time" auto-width flex-grow="0"></vaadin-grid-column>

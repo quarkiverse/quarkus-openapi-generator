@@ -158,8 +158,16 @@ To mock a spec without generating a client, put it in `src/main/resources/openap
 Open the **Moqu Wiremock** page in the Dev UI and pick a spec. The header shows the spec's mock URL and badges for its REST client and its problems; hover a badge for details.
 
 * **Endpoints** lists each operation with its examples. Select an example to prefill the request, edit the path if you want, and click **Send** to see the response. **Copy curl**, **View WireMock mapping** and **Download mappings** work on the selected spec. Operations without a stub show why.
++
+image::moqu-devui-endpoints.png[alt=Endpoints tab with the john example sent and its JSON response,width=800]
+
 * **Contract** edits the spec file in `src/`. Click **Validate** to check it, then **Save**: the mock reloads with your changes. Saving a spec that cannot be parsed asks for confirmation, because the REST client generator reads the same file.
++
+image::moqu-devui-contract.png[alt=Contract tab editing src/main/openapi/users-api.yaml,width=800]
+
 * **Call log** lists the requests the mock received, newest first, with the example that answered. A request without a stub shows the closest one and what did not match.
++
+image::moqu-devui-call-log.png[alt=Call log with a 200 answered by john and a 404 showing the closest stub and the URL mismatch,width=800]
 
 [[wiremock-mappings]]
 == Exporting the WireMock mappings
