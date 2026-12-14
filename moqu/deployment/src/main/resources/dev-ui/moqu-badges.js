@@ -37,3 +37,12 @@ export function statusBadge(status) {
 export function methodLabel(method) {
     return html`<span class="method method-${method.toLowerCase()}">${method}</span>`;
 }
+
+/** The useful part of a JSON-RPC error: "Method [x] failed: java.lang.FooException: Unknown spec" -> "Unknown spec". */
+export function errorMessage(e, fallback) {
+    const message = e && e.error && e.error.message;
+    if (!message) {
+        return fallback;
+    }
+    return message.replace(/^Method \[[^\]]*\] failed: /, '').replace(/^([a-zA-Z_$][\w$]*\.)+[\w$]*(Exception|Error): /, '');
+}

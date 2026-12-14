@@ -3,6 +3,7 @@ import {live} from 'lit/directives/live.js';
 import {notifier} from 'notifier';
 import '@vaadin/button';
 import 'qui-themed-code-block';
+import {errorMessage} from './moqu-badges.js';
 
 /**
  * Edits the spec source file. Saving reloads the mock.
@@ -63,7 +64,7 @@ export class QwcMoquContract extends LitElement {
         this.jsonRpc.getSource({configKey: this.configKey}).then(response => {
             this._source = response.result;
             this._value = this._source.content;
-        }).catch(e => notifier.showErrorMessage(e.error ? e.error.message : 'Cannot load the spec'));
+        }).catch(e => notifier.showErrorMessage(errorMessage(e, 'Cannot load the spec')));
     }
 
     render() {
@@ -109,7 +110,7 @@ export class QwcMoquContract extends LitElement {
     _validate() {
         this.jsonRpc.validate({content: this._value})
             .then(response => this._validation = response.result)
-            .catch(e => notifier.showErrorMessage(e.error ? e.error.message : 'Validation failed'));
+            .catch(e => notifier.showErrorMessage(errorMessage(e, 'Validation failed')));
     }
 
     _save(force) {
@@ -125,7 +126,7 @@ export class QwcMoquContract extends LitElement {
                 this._validation = validation;
                 this._confirm = true;
             }
-        }).catch(e => notifier.showErrorMessage(e.error ? e.error.message : 'Save failed'));
+        }).catch(e => notifier.showErrorMessage(errorMessage(e, 'Save failed')));
     }
 }
 

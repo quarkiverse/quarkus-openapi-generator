@@ -5,7 +5,7 @@ import '@vaadin/button';
 import '@vaadin/dialog';
 import '@vaadin/text-field';
 import 'qui-themed-code-block';
-import {methodLabel, statusBadge} from './moqu-badges.js';
+import {errorMessage, methodLabel, statusBadge} from './moqu-badges.js';
 
 /**
  * Operations and examples of a spec, with a request panel that calls the mock.
@@ -120,7 +120,7 @@ export class QwcMoquEndpoints extends LitElement {
             } else {
                 this._selected = null;
             }
-        }).catch(e => notifier.showErrorMessage(e.error ? e.error.message : 'Cannot load the endpoints'));
+        }).catch(e => notifier.showErrorMessage(errorMessage(e, 'Cannot load the endpoints')));
     }
 
     _select(example) {
@@ -190,7 +190,7 @@ export class QwcMoquEndpoints extends LitElement {
         this._sending = true;
         this.jsonRpc.send({method: this._method, url: this._url})
             .then(response => this._response = response.result)
-            .catch(e => notifier.showErrorMessage(e.error ? e.error.message : 'Request failed'))
+            .catch(e => notifier.showErrorMessage(errorMessage(e, 'Request failed')))
             .finally(() => this._sending = false);
     }
 
