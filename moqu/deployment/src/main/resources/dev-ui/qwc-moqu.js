@@ -125,15 +125,15 @@ export class QwcMoqu extends LitElement {
                     <vaadin-tab id="log-tab">Call log</vaadin-tab>
                 </vaadin-tabs>
                 <div tab="endpoints-tab">
-                    <qwc-moqu-endpoints .jsonRpc="${this.jsonRpc}" .configKey="${configKey}"
+                    <qwc-moqu-endpoints .configKey="${configKey}"
                         .baseUrl="${this._status.url}" .revision="${this._revision}"></qwc-moqu-endpoints>
                 </div>
                 <div tab="contract-tab">
-                    <qwc-moqu-contract .jsonRpc="${this.jsonRpc}" .configKey="${configKey}"
+                    <qwc-moqu-contract .configKey="${configKey}"
                         @moqu-saved="${this._onSaved}"></qwc-moqu-contract>
                 </div>
                 <div tab="log-tab">
-                    <qwc-moqu-log .jsonRpc="${this.jsonRpc}" .configKey="${configKey}"
+                    <qwc-moqu-log .configKey="${configKey}"
                         .active="${this._tab === 2}"></qwc-moqu-log>
                 </div>
             </vaadin-tabsheet>`;

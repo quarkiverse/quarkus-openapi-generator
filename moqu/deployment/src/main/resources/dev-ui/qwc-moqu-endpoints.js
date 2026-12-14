@@ -1,16 +1,19 @@
 import {LitElement, html, css} from 'lit';
+import {JsonRpc} from 'jsonrpc';
 import {notifier} from 'notifier';
 import {dialogRenderer, dialogHeaderRenderer} from '@vaadin/dialog/lit.js';
 import '@vaadin/button';
 import '@vaadin/dialog';
 import '@vaadin/text-field';
 import 'qui-themed-code-block';
-import {errorMessage, methodLabel, statusBadge} from './moqu-badges.js';
+import {NAMESPACE, errorMessage, methodLabel, statusBadge} from './moqu-badges.js';
 
 /**
  * Operations and examples of a spec, with a request panel that calls the mock.
  */
 export class QwcMoquEndpoints extends LitElement {
+
+    jsonRpc = new JsonRpc(NAMESPACE);
 
     static styles = css`
         :host {
@@ -87,7 +90,6 @@ export class QwcMoquEndpoints extends LitElement {
     `;
 
     static properties = {
-        jsonRpc: {attribute: false},
         configKey: {},
         baseUrl: {},
         revision: {type: Number},

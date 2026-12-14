@@ -1,14 +1,17 @@
 import {LitElement, html, css} from 'lit';
+import {JsonRpc} from 'jsonrpc';
 import {live} from 'lit/directives/live.js';
 import {notifier} from 'notifier';
 import '@vaadin/button';
 import 'qui-themed-code-block';
-import {errorMessage} from './moqu-badges.js';
+import {NAMESPACE, errorMessage} from './moqu-badges.js';
 
 /**
  * Edits the spec source file. Saving reloads the mock.
  */
 export class QwcMoquContract extends LitElement {
+
+    jsonRpc = new JsonRpc(NAMESPACE);
 
     static styles = css`
         :host {
@@ -44,7 +47,6 @@ export class QwcMoquContract extends LitElement {
     `;
 
     static properties = {
-        jsonRpc: {attribute: false},
         configKey: {},
         _source: {state: true},
         _value: {state: true},

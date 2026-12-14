@@ -1,9 +1,10 @@
 import {LitElement, html, css} from 'lit';
+import {JsonRpc} from 'jsonrpc';
 import {columnBodyRenderer, gridRowDetailsRenderer} from '@vaadin/grid/lit.js';
 import '@vaadin/button';
 import '@vaadin/checkbox';
 import '@vaadin/grid';
-import {methodLabel, statusBadge} from './moqu-badges.js';
+import {NAMESPACE, methodLabel, statusBadge} from './moqu-badges.js';
 
 const POLL_MILLIS = 2000;
 
@@ -11,6 +12,8 @@ const POLL_MILLIS = 2000;
  * The requests the mock received, with the stub that answered or the closest one.
  */
 export class QwcMoquLog extends LitElement {
+
+    jsonRpc = new JsonRpc(NAMESPACE);
 
     static styles = css`
         :host {
@@ -55,7 +58,6 @@ export class QwcMoquLog extends LitElement {
     `;
 
     static properties = {
-        jsonRpc: {attribute: false},
         configKey: {},
         active: {type: Boolean},
         _calls: {state: true},
@@ -123,7 +125,7 @@ export class QwcMoquLog extends LitElement {
             return html`${call.spec} · <b>${call.example}</b>`;
         }
         const title = call.nearMiss ? `Closest stub: ${call.nearMiss.stub}` : 'No stub is close to this request';
-        return html`<span theme="badge error pill" title="${title}">no stub</span>`;
+        return html`<qui-badge small pill level="error" title="${title}"><span>no stub</span></qui-badge>`;
     }
 
     _renderDetails(call) {
