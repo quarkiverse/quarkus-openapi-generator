@@ -190,11 +190,6 @@ The stubs are regular WireMock mappings. Get them from the mock server's admin A
 curl http://localhost:54321/__admin/mappings
 ----
 
-[[network-faults]]
-== Testing network failures
-
-Moqu answers with what the contract describes. To test timeouts, unavailable services, or dropped connections on the same generated client, use link:https://quarkus.io/blog/quarkus-resiliency-testing/[Quarkus Resiliency Testing].
-
 == Configuration Properties
 
 include::./includes/quarkus-openapi-generator-moqu-wiremock.adoc[opts=optional, leveloffset=+1]
