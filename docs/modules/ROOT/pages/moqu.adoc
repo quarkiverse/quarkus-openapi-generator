@@ -141,7 +141,7 @@ For every client spec, Moqu sets `quarkus.rest-client.<config-key>.url` to the s
 * **A spec without examples is not wired.** The client keeps its URL and Moqu logs a warning.
 * To keep every client on its own URL, set `quarkus.openapi-generator.moqu.wire-clients=false`. For a single client, set `quarkus.openapi-generator.moqu.spec."<config-key>".wire-client=false`.
 
-Moqu mocks the specs in `src/main/openapi` (or `quarkus.openapi-generator.client.input-base-dir`), honoring `quarkus.openapi-generator.client.include` and `exclude`, plus `src/test/openapi` in tests.
+Moqu mocks the specs in `src/main/openapi` (or `quarkus.openapi-generator.client.input-base-dir`), honoring `quarkus.openapi-generator.client.include` and `exclude`, plus `src/test/openapi` in tests. This is the default location whether or not your application uses the OpenAPI Generator client extension; without it, the specs are mocked the same way and no REST client URL is set.
 
 [[mocks-without-client]]
 == Mocks without a generated client

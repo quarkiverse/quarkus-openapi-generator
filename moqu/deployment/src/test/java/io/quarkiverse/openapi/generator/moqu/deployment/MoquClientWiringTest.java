@@ -102,7 +102,7 @@ class MoquClientWiringTest {
     }
 
     private List<Decision> decide(List<MoquBuildItem> specs, Predicate<String> isPropertyPresent, String profile) {
-        return MoquClientWiring.decide(specs, config(), isPropertyPresent, BASE, profile);
+        return MoquClientWiring.decide(specs, config(), isPropertyPresent, BASE, profile, true);
     }
 
     private static MoquBuildItem client(String configKey, int stubs) {
@@ -184,5 +184,11 @@ class MoquClientWiringTest {
 
         assertThat(decide(List.of(brokenKeepingLastValid), nothingConfigured, "dev")).singleElement()
                 .satisfies(d -> assertThat(d.wired()).isTrue());
+    }
+
+    @Test
+    void doesNotWireWhenTheClientExtensionIsAbsent() {
+        assertThat(MoquClientWiring.decide(List.of(client("users_api_yaml", 1)), config(), nothingConfigured, BASE,
+                "dev", false)).isEmpty();
     }
 }

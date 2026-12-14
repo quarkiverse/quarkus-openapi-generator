@@ -89,6 +89,18 @@ public class MoquProjectProcessor {
         return roots;
     }
 
+    static final String CLIENT_GROUP_ID = "io.quarkiverse.openapi.generator";
+    static final String CLIENT_ARTIFACT_ID = "quarkus-openapi-generator";
+
+    /**
+     * Whether the OpenAPI Generator client extension is in the application. It declares no capability, so look for its
+     * artifact.
+     */
+    public static boolean clientExtensionPresent(CurateOutcomeBuildItem curateOutcome) {
+        return curateOutcome.getApplicationModel().getDependencies().stream()
+                .anyMatch(d -> CLIENT_GROUP_ID.equals(d.getGroupId()) && CLIENT_ARTIFACT_ID.equals(d.getArtifactId()));
+    }
+
     /**
      * The application's project directory, when known (not for applications built from a jar only).
      */

@@ -34,10 +34,15 @@ final class MoquClientWiring {
     /**
      * @param isPropertyPresent whether a property is set for the active profile
      * @param profile the active profile ({@code dev} or {@code test}), used in the opt-in hint
+     * @param clientExtensionPresent whether the OpenAPI Generator client extension is in the application; without it
+     *        there is no generated REST client to point at the mock, although its specs are still served
      */
     static List<Decision> decide(List<MoquBuildItem> specs, MoquConfig config, Predicate<String> isPropertyPresent,
-            String baseUrl, String profile) {
+            String baseUrl, String profile, boolean clientExtensionPresent) {
         List<Decision> decisions = new ArrayList<>();
+        if (!clientExtensionPresent) {
+            return decisions;
+        }
         for (MoquBuildItem item : specs) {
             MoquSpec spec = item.spec();
             if (spec.origin() != MoquSpec.Origin.CLIENT) {

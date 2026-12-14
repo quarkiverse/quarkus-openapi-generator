@@ -9,12 +9,14 @@ import org.jboss.logging.Logger;
 
 import com.github.tomakehurst.wiremock.stubbing.StubMapping;
 
+import io.quarkiverse.openapi.generator.MoquProjectProcessor;
 import io.quarkiverse.openapi.generator.items.MoquBuildItem;
 import io.quarkiverse.openapi.generator.moqu.MoquConfig;
 import io.quarkus.deployment.IsDevServicesSupportedByLaunchMode;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.DevServicesResultBuildItem;
 import io.quarkus.deployment.builditem.LaunchModeBuildItem;
+import io.quarkus.deployment.pkg.builditem.CurateOutcomeBuildItem;
 import io.quarkus.runtime.LaunchMode;
 import io.quarkus.runtime.configuration.ConfigUtils;
 
@@ -32,7 +34,8 @@ public class MoquDevServiceProcessor {
     static volatile MoquWiremockServer running;
 
     @BuildStep(onlyIf = IsDevServicesSupportedByLaunchMode.class)
-    DevServicesResultBuildItem mockServer(MoquConfig config, List<MoquBuildItem> specs, LaunchModeBuildItem launchMode) {
+    DevServicesResultBuildItem mockServer(MoquConfig config, List<MoquBuildItem> specs, LaunchModeBuildItem launchMode,
+            CurateOutcomeBuildItem curateOutcome) {
         if (!config.devServices().enabled()) {
             return null;
         }
@@ -40,11 +43,12 @@ public class MoquDevServiceProcessor {
         int stubCount = mappings.values().stream().mapToInt(List::size).sum();
 
         String profile = launchMode.getLaunchMode().getDefaultProfile();
+        boolean clientExtension = MoquProjectProcessor.clientExtensionPresent(curateOutcome);
         Optional<Integer> port = port(config.devServices(), launchMode.getLaunchMode());
         // Quarkus reuses a running service with its first config, so the wired clients are part of its identity:
         // when they change, the server restarts and the client URLs are injected again.
         List<String> wiredClients = MoquClientWiring
-                .decide(specs, config, ConfigUtils::isPropertyPresent, "", profile).stream()
+                .decide(specs, config, ConfigUtils::isPropertyPresent, "", profile, clientExtension).stream()
                 .filter(MoquClientWiring.Decision::wired)
                 .map(MoquClientWiring.Decision::configKey)
                 .toList();
@@ -68,7 +72,7 @@ public class MoquDevServiceProcessor {
                 })
                 .configProvider(server -> {
                     List<MoquClientWiring.Decision> decisions = MoquClientWiring.decide(specs, config,
-                            ConfigUtils::isPropertyPresent, server.baseUrl(), profile);
+                            ConfigUtils::isPropertyPresent, server.baseUrl(), profile, clientExtension);
                     decisions.forEach(MoquDevServiceProcessor::log);
                     Map<String, String> injected = new LinkedHashMap<>();
                     injected.put(MOQU_URL, server.baseUrl());

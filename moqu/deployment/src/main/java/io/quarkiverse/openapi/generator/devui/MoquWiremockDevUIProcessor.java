@@ -58,6 +58,7 @@ public class MoquWiremockDevUIProcessor {
     BuildTimeActionBuildItem actions(List<MoquBuildItem> moquMocks, MoquConfig config, LaunchModeBuildItem launchMode,
             CurateOutcomeBuildItem curateOutcome) {
         String profile = launchMode.getLaunchMode().getDefaultProfile();
+        boolean clientExtension = MoquProjectProcessor.clientExtensionPresent(curateOutcome);
         // Evaluated now: the actions run later, outside the build, where the build-time config is gone.
         List<String> userUrls = moquMocks.stream()
                 .map(m -> m.spec().configKey())
@@ -73,7 +74,7 @@ public class MoquWiremockDevUIProcessor {
         actions.actionBuilder()
                 .methodName("getStatus")
                 .description("The Moqu mock server URL and, per spec, its stubs, warnings, errors and REST client status")
-                .function(async(ignored -> MoquStatus.current(moquMocks, config, userUrls::contains, profile)))
+                .function(async(ignored -> MoquStatus.current(moquMocks, config, userUrls::contains, profile, clientExtension)))
                 .build();
         actions.actionBuilder()
                 .methodName("getEndpoints")

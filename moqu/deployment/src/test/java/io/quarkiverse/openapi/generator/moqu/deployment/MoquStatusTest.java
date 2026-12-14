@@ -41,7 +41,7 @@ class MoquStatusTest {
                 new MoquBuildItem(client, new OpenAPIMoquImporter().parse(SPEC), null),
                 new MoquBuildItem(moqu, null, new MoquParseException("Cannot parse OpenAPI v3 spec", List.of("bad"))));
 
-        MoquStatus.Snapshot snapshot = MoquStatus.snapshot(items, config(), key -> false, "http://localhost:5", "dev");
+        MoquStatus.Snapshot snapshot = MoquStatus.snapshot(items, config(), key -> false, "http://localhost:5", "dev", true);
 
         assertThat(snapshot.url()).isEqualTo("http://localhost:5");
         assertThat(snapshot.specs()).containsExactly(
@@ -53,7 +53,7 @@ class MoquStatusTest {
 
     @Test
     void snapshotHasNoUrlWhenTheServerIsNotRunning() {
-        assertThat(MoquStatus.snapshot(List.of(), config(), key -> false, null, "dev").url()).isNull();
+        assertThat(MoquStatus.snapshot(List.of(), config(), key -> false, null, "dev", true).url()).isNull();
     }
 
     private static MoquConfig config() {
