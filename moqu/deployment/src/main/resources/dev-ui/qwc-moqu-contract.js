@@ -1,4 +1,5 @@
 import {LitElement, html, css} from 'lit';
+import {live} from 'lit/directives/live.js';
 import {notifier} from 'notifier';
 import '@vaadin/button';
 import 'qui-themed-code-block';
@@ -43,7 +44,7 @@ export class QwcMoquContract extends LitElement {
 
     static properties = {
         jsonRpc: {attribute: false},
-        specId: {},
+        configKey: {},
         _source: {state: true},
         _value: {state: true},
         _validation: {state: true},
@@ -51,7 +52,7 @@ export class QwcMoquContract extends LitElement {
     };
 
     updated(changed) {
-        if (changed.has('specId') && this.specId) {
+        if (changed.has('configKey') && this.configKey) {
             this._load();
         }
     }
@@ -59,10 +60,10 @@ export class QwcMoquContract extends LitElement {
     _load() {
         this._validation = null;
         this._confirm = false;
-        this.jsonRpc.getSource({specId: this.specId}).then(response => {
+        this.jsonRpc.getSource({configKey: this.configKey}).then(response => {
             this._source = response.result;
             this._value = this._source.content;
-        });
+        }).catch(e => notifier.showErrorMessage(e.error ? e.error.message : 'Cannot load the spec'));
     }
 
     render() {
@@ -75,7 +76,7 @@ export class QwcMoquContract extends LitElement {
             <div class="editor">
                 <qui-themed-code-block editable showLineNumbers
                     mode="${this._source.path.endsWith('.json') ? 'json' : 'yaml'}"
-                    .content="${this._source.content}"
+                    .content="${live(this._source.content)}"
                     @value-changed="${e => this._onEdit(e.detail.value)}"></qui-themed-code-block>
             </div>
             <div class="actions">
@@ -106,11 +107,13 @@ export class QwcMoquContract extends LitElement {
     }
 
     _validate() {
-        this.jsonRpc.validate({content: this._value}).then(response => this._validation = response.result);
+        this.jsonRpc.validate({content: this._value})
+            .then(response => this._validation = response.result)
+            .catch(e => notifier.showErrorMessage(e.error ? e.error.message : 'Validation failed'));
     }
 
     _save(force) {
-        this.jsonRpc.save({specId: this.specId, content: this._value, force: String(force)}).then(response => {
+        this.jsonRpc.save({configKey: this.configKey, content: this._value, force: String(force)}).then(response => {
             const validation = response.result;
             if (validation.valid || force) {
                 this._source = {...this._source, content: this._value};

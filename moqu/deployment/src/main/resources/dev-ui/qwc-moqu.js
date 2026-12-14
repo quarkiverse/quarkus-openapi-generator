@@ -54,13 +54,15 @@ export class QwcMoqu extends LitElement {
 
     static properties = {
         _status: {state: true},
-        _specId: {state: true},
-        _tab: {state: true}
+        _specKey: {state: true},
+        _tab: {state: true},
+        _revision: {state: true}
     };
 
     constructor() {
         super();
         this._tab = 0;
+        this._revision = 0;
     }
 
     connectedCallback() {
@@ -68,14 +70,30 @@ export class QwcMoqu extends LitElement {
         this._refresh();
     }
 
-    _refresh() {
-        this.jsonRpc.getStatus().then(response => {
+    /** Reloads the status and tells the tabs to reload; retries while dev mode restarts. */
+    _refresh(attempts = 1) {
+        return this.jsonRpc.getStatus().then(response => {
             this._status = response.result;
-            const ids = this._status.specs.map(s => s.id);
-            if (!ids.includes(this._specId)) {
-                this._specId = ids[0];
+            const keys = this._status.specs.map(s => s.configKey);
+            if (!keys.includes(this._specKey)) {
+                this._specKey = keys[0];
+            }
+            this._revision++;
+        }).catch(() => {
+            if (attempts > 1) {
+                setTimeout(() => this._refresh(attempts - 1), 1000);
             }
         });
+    }
+
+    _onTabChanged(tab) {
+        this._tab = tab;
+        this._refresh();
+    }
+
+    _onSaved() {
+        // The save restarts the application; wait for it, then reload everything.
+        setTimeout(() => this._refresh(10), 1500);
     }
 
     render() {
@@ -88,31 +106,31 @@ export class QwcMoqu extends LitElement {
         if (this._status.specs.length === 0) {
             return html`<div class="muted">No specs found. Add an OpenAPI spec with examples to src/main/openapi or src/main/resources/openapi.</div>`;
         }
-        const spec = this._status.specs.find(s => s.id === this._specId);
-        const configKey = this._configKey(spec);
+        const spec = this._status.specs.find(s => s.configKey === this._specKey);
+        const configKey = spec.configKey;
         return html`
             <div class="header">
                 <vaadin-select
-                    .value="${this._specId}"
-                    @value-changed="${e => this._specId = e.detail.value}"
+                    .value="${this._specKey}"
+                    @value-changed="${e => this._specKey = e.detail.value}"
                     ${selectRenderer(() => this._specItems(), [this._status])}>
                 </vaadin-select>
                 ${clientBadge(spec)} ${problemsBadge(spec)}
                 <span class="url">${this._status.url}/${configKey}</span>
             </div>
-            <vaadin-tabsheet theme="minimal" @selected-changed="${e => this._tab = e.detail.value}">
+            <vaadin-tabsheet theme="minimal" @selected-changed="${e => this._onTabChanged(e.detail.value)}">
                 <vaadin-tabs slot="tabs">
                     <vaadin-tab id="endpoints-tab">Endpoints</vaadin-tab>
                     <vaadin-tab id="contract-tab">Contract</vaadin-tab>
                     <vaadin-tab id="log-tab">Call log</vaadin-tab>
                 </vaadin-tabs>
                 <div tab="endpoints-tab">
-                    <qwc-moqu-endpoints .jsonRpc="${this.jsonRpc}" .specId="${this._specId}"
-                        .baseUrl="${this._status.url}" .configKey="${configKey}"></qwc-moqu-endpoints>
+                    <qwc-moqu-endpoints .jsonRpc="${this.jsonRpc}" .configKey="${configKey}"
+                        .baseUrl="${this._status.url}" .revision="${this._revision}"></qwc-moqu-endpoints>
                 </div>
                 <div tab="contract-tab">
-                    <qwc-moqu-contract .jsonRpc="${this.jsonRpc}" .specId="${this._specId}"
-                        @moqu-saved="${() => setTimeout(() => this._refresh(), 1500)}"></qwc-moqu-contract>
+                    <qwc-moqu-contract .jsonRpc="${this.jsonRpc}" .configKey="${configKey}"
+                        @moqu-saved="${this._onSaved}"></qwc-moqu-contract>
                 </div>
                 <div tab="log-tab">
                     <qwc-moqu-log .jsonRpc="${this.jsonRpc}" .configKey="${configKey}"
@@ -125,15 +143,12 @@ export class QwcMoqu extends LitElement {
         return html`
             <vaadin-list-box>
                 ${this._status.specs.map(spec => html`
-                    <vaadin-item value="${spec.id}" label="${spec.id}">
+                    <vaadin-item value="${spec.configKey}" label="${spec.id}">
                         <span class="item">${spec.id} ${clientBadge(spec)} ${problemsBadge(spec)}</span>
                     </vaadin-item>`)}
             </vaadin-list-box>`;
     }
 
-    _configKey(spec) {
-        return spec.configKey;
-    }
 }
 
 customElements.define('qwc-moqu', QwcMoqu);

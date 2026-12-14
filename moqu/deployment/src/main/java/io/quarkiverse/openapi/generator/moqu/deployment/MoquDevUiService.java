@@ -92,14 +92,14 @@ public final class MoquDevUiService {
 
     public MoquDevUiService(List<MoquBuildItem> specs, Supplier<MoquWiremockServer> server, Path moduleDir,
             String resourceDir) {
-        specs.forEach(item -> this.specs.put(item.spec().id(), item));
+        specs.forEach(item -> this.specs.put(item.spec().configKey(), item));
         this.server = server;
         this.moduleDir = moduleDir;
         this.resourceDir = resourceDir;
     }
 
-    public List<Endpoint> endpoints(String specId) {
-        MoquBuildItem item = spec(specId);
+    public List<Endpoint> endpoints(String configKey) {
+        MoquBuildItem item = spec(configKey);
         String prefix = "/" + item.spec().configKey();
         Moqu moqu = item.moqu();
         if (moqu == null) {
@@ -132,14 +132,13 @@ public final class MoquDevUiService {
                 .toList();
     }
 
-    public String mappingsJson(String specId) {
-        String configKey = spec(specId).spec().configKey();
-        return Json.write(Map.of("mappings", running().stubsOf(configKey)));
+    public String mappingsJson(String configKey) {
+        return Json.write(Map.of("mappings", running().stubsOf(spec(configKey).spec().configKey())));
     }
 
     public Response send(String method, String url) {
         MoquWiremockServer current = running();
-        HttpRequest request = HttpRequest.newBuilder(URI.create(current.baseUrl() + url))
+        HttpRequest request = HttpRequest.newBuilder(target(current.baseUrl(), url))
                 .timeout(Duration.ofSeconds(10))
                 .method(method, HttpRequest.BodyPublishers.noBody())
                 .build();
@@ -160,6 +159,18 @@ public final class MoquDevUiService {
             Thread.currentThread().interrupt();
             throw new IllegalStateException("Interrupted while calling the mock", e);
         }
+    }
+
+    private static URI target(String baseUrl, String url) {
+        if (url == null || !url.startsWith("/") || url.startsWith("//")) {
+            throw new IllegalArgumentException("The URL must be a path on the mock server, starting with /");
+        }
+        URI base = URI.create(baseUrl);
+        URI target = base.resolve(url);
+        if (!base.getHost().equals(target.getHost()) || base.getPort() != target.getPort()) {
+            throw new IllegalArgumentException("The URL must be a path on the mock server, starting with /");
+        }
+        return target;
     }
 
     public List<Call> calls() {
@@ -208,8 +219,8 @@ public final class MoquDevUiService {
         return mismatches;
     }
 
-    public Source source(String specId) {
-        MoquBuildItem item = spec(specId);
+    public Source source(String configKey) {
+        MoquBuildItem item = spec(configKey);
         Path file = sourceFile(item.spec());
         String content = Files.exists(file) ? read(file) : item.spec().content();
         return new Source(moduleDir.relativize(file).toString().replace('\\', '/'), content,
@@ -225,22 +236,41 @@ public final class MoquDevUiService {
         }
     }
 
-    public Validation save(String specId, String content, boolean force) {
-        MoquSpec spec = spec(specId).spec();
+    /**
+     * Writes the source file. The caller triggers the reload afterwards (see {@link #reload()}), so the reply is
+     * sent before the application restarts.
+     */
+    public Validation save(String configKey, String content, boolean force) {
+        MoquSpec spec = spec(configKey).spec();
+        Path file = sourceFile(spec);
+        if (!Files.isRegularFile(file)) {
+            throw new IllegalStateException("Cannot find the source file of %s at %s".formatted(spec.id(),
+                    moduleDir.relativize(file).toString().replace('\\', '/')));
+        }
         Validation validation = validate(content);
         if (!validation.valid() && !force) {
             return validation;
         }
         try {
-            Files.writeString(sourceFile(spec), content);
-            RuntimeUpdatesProcessor updates = RuntimeUpdatesProcessor.INSTANCE;
-            if (updates != null) {
-                updates.doScan(true);
-            }
+            Files.writeString(file, content);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
         return validation;
+    }
+
+    /**
+     * Asks dev mode to pick up changed files and restart. Blocking: never call it on an event loop.
+     */
+    public static void reload() {
+        RuntimeUpdatesProcessor updates = RuntimeUpdatesProcessor.INSTANCE;
+        if (updates != null) {
+            try {
+                updates.doScan(true);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
     }
 
     private Path sourceFile(MoquSpec spec) {
@@ -257,10 +287,10 @@ public final class MoquDevUiService {
         return MoquDevServiceProcessor.running;
     }
 
-    MoquBuildItem spec(String specId) {
-        MoquBuildItem item = specs.get(specId);
+    MoquBuildItem spec(String configKey) {
+        MoquBuildItem item = specs.get(configKey);
         if (item == null) {
-            throw new IllegalArgumentException("Unknown spec: " + specId);
+            throw new IllegalArgumentException("Unknown spec: " + configKey);
         }
         return item;
     }

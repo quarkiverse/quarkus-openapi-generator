@@ -5,6 +5,7 @@ import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -51,7 +52,7 @@ public class MoquProjectProcessor {
                 discovery.discover(clientRoots(curateOutcome, launchMode.getLaunchMode(), appConfig), List.of()));
         // Moqu resources may live in a jar file system that is closed after the consumer returns: read them inside it.
         ClassPathUtils.consumeAsPaths(config.resourceDir(), path -> {
-            if (isApplicationResourceDir(path)) {
+            if (isApplicationResourceDir(path, dependencyRoots(curateOutcome))) {
                 specs.addAll(discovery.discover(List.of(), List.of(path)));
             }
         });
@@ -60,10 +61,32 @@ public class MoquProjectProcessor {
 
     /**
      * Only the application's own resource directories hold Moqu specs: directories with the same name inside
-     * dependency jars (for example test fixtures shipped by a library) are ignored.
+     * dependency jars (for example test fixtures shipped by a library) or in other workspace modules are ignored.
      */
-    static boolean isApplicationResourceDir(Path path) {
-        return path.getFileSystem() == FileSystems.getDefault() && Files.isDirectory(path);
+    static boolean isApplicationResourceDir(Path path, Collection<Path> dependencyRoots) {
+        if (path.getFileSystem() != FileSystems.getDefault() || !Files.isDirectory(path)) {
+            return false;
+        }
+        Path real = realPath(path);
+        return dependencyRoots.stream().noneMatch(root -> real.startsWith(realPath(root)));
+    }
+
+    private static Path realPath(Path path) {
+        try {
+            return path.toRealPath();
+        } catch (IOException e) {
+            return path.toAbsolutePath().normalize();
+        }
+    }
+
+    /**
+     * The jars and directories of the application's dependencies, including other workspace modules.
+     */
+    static List<Path> dependencyRoots(CurateOutcomeBuildItem curateOutcome) {
+        List<Path> roots = new ArrayList<>();
+        curateOutcome.getApplicationModel().getDependencies()
+                .forEach(dependency -> dependency.getResolvedPaths().forEach(roots::add));
+        return roots;
     }
 
     /**
@@ -97,7 +120,7 @@ public class MoquProjectProcessor {
     void watchOpenApiFiles(MoquConfig config, CurateOutcomeBuildItem curateOutcome, LaunchModeBuildItem launchMode,
             BuildProducer<HotDeploymentWatchedFileBuildItem> watchedPaths) throws IOException {
         ClassPathUtils.consumeAsPaths(config.resourceDir(), path -> {
-            if (isApplicationResourceDir(path)) {
+            if (isApplicationResourceDir(path, dependencyRoots(curateOutcome))) {
                 watchedPaths.produce(new HotDeploymentWatchedFileBuildItem(path.toString(), Files.isDirectory(path)));
             }
         });

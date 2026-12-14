@@ -24,7 +24,7 @@ class MoquResourceDirTest {
     void applicationDirectoryIsScanned() throws IOException {
         Path dir = Files.createDirectories(tmp.resolve("openapi"));
 
-        assertThat(MoquProjectProcessor.isApplicationResourceDir(dir)).isTrue();
+        assertThat(MoquProjectProcessor.isApplicationResourceDir(dir, java.util.List.of(tmp.resolve("elsewhere")))).isTrue();
     }
 
     @Test
@@ -40,7 +40,16 @@ class MoquResourceDirTest {
         try (FileSystem fs = FileSystems.newFileSystem(URI.create("jar:" + jar.toUri()), Map.of())) {
             Path dir = fs.getPath("/openapi");
             assertThat(Files.isDirectory(dir)).isTrue();
-            assertThat(MoquProjectProcessor.isApplicationResourceDir(dir)).isFalse();
+            assertThat(MoquProjectProcessor.isApplicationResourceDir(dir, java.util.List.of())).isFalse();
         }
+    }
+
+    @Test
+    void directoryOfAnotherWorkspaceModuleIsIgnored() throws IOException {
+        Path sibling = Files.createDirectories(tmp.resolve("library/target/classes/openapi"));
+
+        assertThat(MoquProjectProcessor.isApplicationResourceDir(sibling,
+                java.util.List.of(tmp.resolve("library/target/classes"))))
+                .isFalse();
     }
 }

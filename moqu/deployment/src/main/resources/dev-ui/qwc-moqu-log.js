@@ -93,7 +93,9 @@ export class QwcMoquLog extends LitElement {
     }
 
     _load() {
-        this.jsonRpc.getCalls().then(response => this._calls = response.result);
+        this.jsonRpc.getCalls().then(response => this._calls = response.result).catch(() => {
+            // The application may be restarting; the next poll retries.
+        });
     }
 
     render() {
@@ -120,10 +122,8 @@ export class QwcMoquLog extends LitElement {
         if (call.example) {
             return html`${call.spec} · <b>${call.example}</b>`;
         }
-        if (call.nearMiss) {
-            return html`<span class="miss">No stub · closest: ${call.nearMiss.stub}</span>`;
-        }
-        return html`<span class="miss">No stub</span>`;
+        const title = call.nearMiss ? `Closest stub: ${call.nearMiss.stub}` : 'No stub is close to this request';
+        return html`<span theme="badge error pill" title="${title}">no stub</span>`;
     }
 
     _renderDetails(call) {
@@ -132,6 +132,7 @@ export class QwcMoquLog extends LitElement {
         }
         return html`
             <div class="details">
+                <div>Closest stub: <span class="mono">${call.nearMiss.stub}</span></div>
                 ${call.nearMiss.mismatches.map(m => html`
                     <div>✕ ${m.attribute}: expected <span class="mono">${m.expected}</span>, got <span class="mono">${m.actual}</span></div>`)}
             </div>`;

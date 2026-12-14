@@ -107,7 +107,7 @@ class MoquDevUiServiceTest {
     void endpointsGroupExamplesByOperation() throws IOException {
         moquSpec("users.yaml", "users_yaml", USERS);
 
-        assertThat(service().endpoints("users.yaml")).containsExactly(
+        assertThat(service().endpoints("users_yaml")).containsExactly(
                 new Endpoint("GET", "/users/{id}", List.of(
                         new Example("john", "GET", "/users_yaml/users/1", 200),
                         new Example("ghost", "GET", "/users_yaml/users/99", 404)), null),
@@ -119,7 +119,7 @@ class MoquDevUiServiceTest {
         moquSpec("users.yaml", "users_yaml", USERS);
         moquSpec("other.yaml", "other_yaml", OTHER);
 
-        String json = service().mappingsJson("users.yaml");
+        String json = service().mappingsJson("users_yaml");
 
         assertThat(json).contains("\"name\" : \"GET /users/{id} · john\"").contains("Alice").doesNotContain("Bob");
     }
@@ -128,7 +128,7 @@ class MoquDevUiServiceTest {
     void sourceOfMoquDirSpecPointsToSrcMainResources() throws IOException {
         moquSpec("billing/invoices.yaml", "billing_invoices_yaml", USERS);
 
-        assertThat(service().source("billing/invoices.yaml")).isEqualTo(new MoquDevUiService.Source(
+        assertThat(service().source("billing_invoices_yaml")).isEqualTo(new MoquDevUiService.Source(
                 "src/main/resources/openapi/billing/invoices.yaml", USERS, false));
     }
 
@@ -136,7 +136,7 @@ class MoquDevUiServiceTest {
     void sourceOfClientSpecIsItsFileAndUsedByClient() throws IOException {
         clientSpec("users-api.yaml", "users_api_yaml", USERS);
 
-        assertThat(service().source("users-api.yaml")).isEqualTo(new MoquDevUiService.Source(
+        assertThat(service().source("users_api_yaml")).isEqualTo(new MoquDevUiService.Source(
                 "src/main/openapi/users-api.yaml", USERS, true));
     }
 
@@ -146,12 +146,12 @@ class MoquDevUiServiceTest {
         MoquDevUiService service = service();
         Path source = moduleDir.resolve("src/main/resources/openapi/users.yaml");
 
-        MoquDevUiService.Validation rejected = service.save("users.yaml", "openapi: [broken", false);
+        MoquDevUiService.Validation rejected = service.save("users_yaml", "openapi: [broken", false);
         assertThat(rejected.valid()).isFalse();
         assertThat(rejected.error()).startsWith("Cannot parse OpenAPI v3 spec");
         assertThat(Files.readString(source)).isEqualTo(USERS);
 
-        service.save("users.yaml", "openapi: [broken", true);
+        service.save("users_yaml", "openapi: [broken", true);
         assertThat(Files.readString(source)).isEqualTo("openapi: [broken");
     }
 
@@ -160,7 +160,7 @@ class MoquDevUiServiceTest {
         moquSpec("users.yaml", "users_yaml", USERS);
         String edited = "# keep me\n" + USERS;
 
-        assertThat(service().save("users.yaml", edited, false).valid()).isTrue();
+        assertThat(service().save("users_yaml", edited, false).valid()).isTrue();
         assertThat(Files.readString(moduleDir.resolve("src/main/resources/openapi/users.yaml"))).isEqualTo(edited);
     }
 
@@ -253,5 +253,40 @@ class MoquDevUiServiceTest {
         assertThatThrownBy(service::calls).isInstanceOf(IllegalStateException.class)
                 .hasMessage("The Moqu mock server is not running");
         assertThatThrownBy(() -> service.send("GET", "/x")).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void specsWithTheSameIdAreAddressedByConfigKey() throws IOException {
+        clientSpec("users.yaml", "users", USERS);
+        moquSpec("users.yaml", "users_yaml", OTHER);
+        MoquDevUiService service = service();
+
+        assertThat(service.source("users").usedByClient()).isTrue();
+        assertThat(service.source("users_yaml").content()).contains("Bob");
+    }
+
+    @Test
+    void sendRejectsUrlsThatLeaveTheMockServer() throws IOException {
+        moquSpec("users.yaml", "users_yaml", USERS);
+        MoquDevUiService service = service();
+
+        assertThatThrownBy(() -> service.send("GET", "@example.invalid/"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("The URL must be a path on the mock server, starting with /");
+        assertThatThrownBy(() -> service.send("GET", "//example.invalid/x"))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void saveRefusesToCreateAMissingSourceFile() throws IOException {
+        moquSpec("users.yaml", "users_yaml", USERS);
+        MoquDevUiService service = service();
+        Path source = moduleDir.resolve("src/main/resources/openapi/users.yaml");
+        Files.delete(source);
+
+        assertThatThrownBy(() -> service.save("users_yaml", USERS, false))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Cannot find the source file of users.yaml at src/main/resources/openapi/users.yaml");
+        assertThat(source).doesNotExist();
     }
 }

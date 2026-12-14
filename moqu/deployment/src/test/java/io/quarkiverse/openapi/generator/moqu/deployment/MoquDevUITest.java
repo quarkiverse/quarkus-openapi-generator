@@ -45,7 +45,7 @@ public class MoquDevUITest extends DevUIJsonRPCTest {
 
     @Test
     void endpointsAreServedOverJsonRpc() throws Exception {
-        JsonNode endpoints = executeJsonRPCMethod("getEndpoints", java.util.Map.of("specId", "users.yaml"));
+        JsonNode endpoints = executeJsonRPCMethod("getEndpoints", java.util.Map.of("configKey", "users_yaml"));
 
         assertThat(endpoints).singleElement().satisfies(endpoint -> {
             assertThat(endpoint.get("method").asText()).isEqualTo("GET");
@@ -64,8 +64,41 @@ public class MoquDevUITest extends DevUIJsonRPCTest {
 
     @Test
     void sourceOverJsonRpc() throws Exception {
-        JsonNode source = executeJsonRPCMethod("getSource", java.util.Map.of("specId", "users.yaml"));
+        JsonNode source = executeJsonRPCMethod("getSource", java.util.Map.of("configKey", "users_yaml"));
 
         assertThat(source.get("path").asText()).endsWith("openapi/users.yaml");
+    }
+
+    @Test
+    void failuresComeBackAsJsonRpcErrors() throws Exception {
+        java.util.concurrent.CompletableFuture<String> reply = new java.util.concurrent.CompletableFuture<>();
+        java.net.http.WebSocket socket = java.net.http.HttpClient.newHttpClient().newWebSocketBuilder()
+                .buildAsync(java.net.URI.create("ws://localhost:" + APP_PORT + "/q/dev-ui/json-rpc-ws"),
+                        new java.net.http.WebSocket.Listener() {
+                            final StringBuilder text = new StringBuilder();
+
+                            @Override
+                            public java.util.concurrent.CompletionStage<?> onText(java.net.http.WebSocket ws,
+                                    CharSequence data, boolean last) {
+                                text.append(data);
+                                if (last) {
+                                    if (text.indexOf("4242") >= 0) {
+                                        reply.complete(text.toString());
+                                    }
+                                    text.setLength(0);
+                                }
+                                ws.request(1);
+                                return null;
+                            }
+                        })
+                .get(10, java.util.concurrent.TimeUnit.SECONDS);
+        socket.sendText("{\"jsonrpc\":\"2.0\",\"id\":4242,"
+                + "\"method\":\"quarkus-openapi-generator-moqu-wiremock_getEndpoints\","
+                + "\"params\":{\"configKey\":\"nope\"}}", true);
+
+        String message = reply.get(15, java.util.concurrent.TimeUnit.SECONDS);
+        socket.abort();
+
+        assertThat(message).contains("\"error\"").contains("Unknown spec: nope");
     }
 }

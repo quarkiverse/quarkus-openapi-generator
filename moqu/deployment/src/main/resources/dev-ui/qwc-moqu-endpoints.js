@@ -88,9 +88,9 @@ export class QwcMoquEndpoints extends LitElement {
 
     static properties = {
         jsonRpc: {attribute: false},
-        specId: {},
-        baseUrl: {},
         configKey: {},
+        baseUrl: {},
+        revision: {type: Number},
         _endpoints: {state: true},
         _selected: {state: true},
         _method: {state: true},
@@ -101,22 +101,26 @@ export class QwcMoquEndpoints extends LitElement {
     };
 
     updated(changed) {
-        if (changed.has('specId') && this.specId) {
-            this._load();
+        if (this.configKey && (changed.has('configKey') || changed.has('revision'))) {
+            this._load(changed.has('configKey'));
         }
     }
 
-    _load() {
-        this._response = null;
-        this.jsonRpc.getEndpoints({specId: this.specId}).then(response => {
+    _load(specChanged) {
+        this.jsonRpc.getEndpoints({configKey: this.configKey}).then(response => {
             this._endpoints = response.result;
-            const first = this._endpoints.flatMap(e => e.examples)[0];
-            if (first) {
-                this._select(first);
+            const examples = this._endpoints.flatMap(e => e.examples);
+            // Keep the selection across reloads when the example still exists.
+            const kept = !specChanged && this._selected
+                && examples.find(e => e.name === this._selected.name && e.url === this._selected.url);
+            if (kept) {
+                this._selected = kept;
+            } else if (examples.length > 0) {
+                this._select(examples[0]);
             } else {
                 this._selected = null;
             }
-        });
+        }).catch(e => notifier.showErrorMessage(e.error ? e.error.message : 'Cannot load the endpoints'));
     }
 
     _select(example) {
@@ -196,11 +200,11 @@ export class QwcMoquEndpoints extends LitElement {
     }
 
     _showMapping() {
-        this.jsonRpc.getMappings({specId: this.specId}).then(response => this._mapping = response.result);
+        this.jsonRpc.getMappings({configKey: this.configKey}).then(response => this._mapping = response.result);
     }
 
     _download() {
-        this.jsonRpc.getMappings({specId: this.specId}).then(response => {
+        this.jsonRpc.getMappings({configKey: this.configKey}).then(response => {
             const link = document.createElement('a');
             link.href = URL.createObjectURL(new Blob([response.result], {type: 'application/json'}));
             link.download = `${this.configKey}-wiremock-mappings.json`;
