@@ -20,7 +20,7 @@ import io.quarkus.deployment.builditem.Startable;
 /**
  * The embedded WireMock server Moqu runs in dev mode and tests, in the deployment class loader.
  */
-final class MoquWiremockServer implements Startable {
+public final class MoquWiremockServer implements Startable {
 
     static final int MAX_JOURNAL_ENTRIES = 1000;
 

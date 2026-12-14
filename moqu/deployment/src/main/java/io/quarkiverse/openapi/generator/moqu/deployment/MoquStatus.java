@@ -2,6 +2,7 @@ package io.quarkiverse.openapi.generator.moqu.deployment;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -19,8 +20,9 @@ public final class MoquStatus {
 
     /**
      * @param client the REST client wiring message, or {@code null} for specs that do not generate a client
+     * @param clientState the {@link MoquClientWiring.Reason} name, or {@code null} for specs that do not generate a client
      */
-    public record SpecRow(String id, int stubs, List<String> warnings, String error, String client) {
+    public record SpecRow(String id, int stubs, List<String> warnings, String error, String client, String clientState) {
     }
 
     private MoquStatus() {
@@ -38,17 +40,23 @@ public final class MoquStatus {
 
     static Snapshot snapshot(List<MoquBuildItem> specs, MoquConfig config, Predicate<String> isPropertyPresent,
             String url, String profile) {
-        Map<String, String> clientMessages = MoquClientWiring
+        Map<String, MoquClientWiring.Decision> decisions = MoquClientWiring
                 .decide(specs, config, isPropertyPresent, url == null ? "" : url, profile).stream()
-                .collect(Collectors.toMap(MoquClientWiring.Decision::configKey, MoquClientWiring.Decision::message,
+                .collect(Collectors.toMap(MoquClientWiring.Decision::configKey, Function.identity(),
                         (first, second) -> first));
-        List<SpecRow> rows = specs.stream().map(item -> new SpecRow(
-                item.spec().id(),
-                item.stubCount(),
-                item.moqu() == null ? List.of() : item.moqu().getWarnings().stream().map(MoquStatus::describe).toList(),
-                item.error() == null ? null : item.error().getMessage(),
-                clientMessages.get(item.spec().configKey())))
-                .toList();
+        List<SpecRow> rows = specs.stream().map(item -> {
+            MoquClientWiring.Decision decision = item.spec().origin() == MoquSpec.Origin.CLIENT
+                    ? decisions.get(item.spec().configKey())
+                    : null;
+            return new SpecRow(
+                    item.spec().id(),
+                    item.stubCount(),
+                    item.moqu() == null ? List.of()
+                            : item.moqu().getWarnings().stream().map(MoquStatus::describe).toList(),
+                    item.error() == null ? null : item.error().getMessage(),
+                    decision == null ? null : decision.message(),
+                    decision == null ? null : decision.reason().name());
+        }).toList();
         return new Snapshot(url, rows);
     }
 

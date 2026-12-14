@@ -57,12 +57,23 @@ public class MoquProjectProcessor {
         return new MoquProjectBuildItem(MoquSpecDiscovery.withUniqueConfigKeys(specs, LOGGER::error));
     }
 
-    static List<Path> clientRoots(CurateOutcomeBuildItem curateOutcome, LaunchMode launchMode, Config appConfig) {
+    /**
+     * The application's project directory, when known (not for applications built from a jar only).
+     */
+    public static Optional<Path> moduleDir(CurateOutcomeBuildItem curateOutcome) {
         WorkspaceModule module = curateOutcome.getApplicationModel().getApplicationModule();
         if (module == null || module.getModuleDir() == null) {
+            return Optional.empty();
+        }
+        return Optional.of(module.getModuleDir().toPath());
+    }
+
+    static List<Path> clientRoots(CurateOutcomeBuildItem curateOutcome, LaunchMode launchMode, Config appConfig) {
+        Optional<Path> module = moduleDir(curateOutcome);
+        if (module.isEmpty()) {
             return List.of();
         }
-        Path moduleDir = module.getModuleDir().toPath();
+        Path moduleDir = module.get();
         List<Path> roots = new ArrayList<>();
         roots.add(appConfig.getOptionalValue(CLIENT_INPUT_BASE_DIR, String.class)
                 .map(moduleDir::resolve)

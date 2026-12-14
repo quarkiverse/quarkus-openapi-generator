@@ -245,6 +245,13 @@ public final class MoquDevUiService {
         return moduleDir.resolve("src").resolve("main").resolve("resources").resolve(resourceDir).resolve(spec.id());
     }
 
+    /**
+     * The mock server started for the current application, or {@code null}.
+     */
+    public static MoquWiremockServer currentServer() {
+        return MoquDevServiceProcessor.running;
+    }
+
     MoquBuildItem spec(String specId) {
         MoquBuildItem item = specs.get(specId);
         if (item == null) {

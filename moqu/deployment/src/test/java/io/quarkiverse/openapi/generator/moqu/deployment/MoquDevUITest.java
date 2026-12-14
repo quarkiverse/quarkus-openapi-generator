@@ -42,4 +42,30 @@ public class MoquDevUITest extends DevUIJsonRPCTest {
             assertThat(spec.get("stubs").asInt()).isEqualTo(1);
         });
     }
+
+    @Test
+    void endpointsAreServedOverJsonRpc() throws Exception {
+        JsonNode endpoints = executeJsonRPCMethod("getEndpoints", java.util.Map.of("specId", "users.yaml"));
+
+        assertThat(endpoints).singleElement().satisfies(endpoint -> {
+            assertThat(endpoint.get("method").asText()).isEqualTo("GET");
+            assertThat(endpoint.get("path").asText()).isEqualTo("/users/{id}");
+        });
+    }
+
+    @Test
+    void sendAndCallsOverJsonRpc() throws Exception {
+        JsonNode response = executeJsonRPCMethod("send", java.util.Map.of("method", "GET", "url", "/users_yaml/users/1"));
+        assertThat(response.get("status").asInt()).isEqualTo(200);
+
+        JsonNode calls = executeJsonRPCMethod("getCalls");
+        assertThat(calls.get(0).get("example").asText()).isEqualTo("john");
+    }
+
+    @Test
+    void sourceOverJsonRpc() throws Exception {
+        JsonNode source = executeJsonRPCMethod("getSource", java.util.Map.of("specId", "users.yaml"));
+
+        assertThat(source.get("path").asText()).endsWith("openapi/users.yaml");
+    }
 }
