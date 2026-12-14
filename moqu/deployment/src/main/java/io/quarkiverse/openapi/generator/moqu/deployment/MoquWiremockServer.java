@@ -1,6 +1,5 @@
 package io.quarkiverse.openapi.generator.moqu.deployment;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.matchingJsonPath;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
 
@@ -40,13 +39,12 @@ public final class MoquWiremockServer implements Startable {
     }
 
     /**
-     * Replaces the stubs of the given specs and leaves the stubs of other specs untouched.
+     * Replaces every Moqu stub with the given ones: a spec missing from the map, because it was removed or cannot be
+     * parsed, is no longer mocked.
      */
     synchronized void replaceMappings(Map<String, List<StubMapping>> byConfigKey) {
-        byConfigKey.forEach((configKey, stubs) -> {
-            server.removeStubsByMetadata(matchingJsonPath("$." + MoquMappings.SPEC_METADATA_KEY, equalTo(configKey)));
-            stubs.forEach(server::addStubMapping);
-        });
+        server.removeStubsByMetadata(matchingJsonPath("$." + MoquMappings.SPEC_METADATA_KEY));
+        byConfigKey.values().forEach(stubs -> stubs.forEach(server::addStubMapping));
     }
 
     List<StubMapping> stubsOf(String configKey) {

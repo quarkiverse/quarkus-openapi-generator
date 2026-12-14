@@ -39,16 +39,16 @@ public class MoquDevModeTest {
     }
 
     @Test
-    void keepsLastValidMappingsWhenSpecBreaks() {
+    void stopsMockingSpecWhenItBreaks() {
         given().get(MOCK + "/users_yaml/users/1").then().statusCode(200).body(containsString("Alice"));
 
         test.modifyResourceFile("openapi/users.yaml", c -> "openapi: [not valid");
         test.modifyResourceFile("openapi/other.yaml", c -> c.replaceAll("name: (Bob|Robert)\\w*", "name: Bobby"));
         triggerReload();
 
-        // The other spec changed, so the reload happened; the broken one still serves its last valid version.
+        // The other spec changed, so the reload happened; the broken one is no longer mocked.
         given().get(MOCK + "/other_yaml/users/1").then().statusCode(200).body(containsString("Bobby"));
-        given().get(MOCK + "/users_yaml/users/1").then().statusCode(200).body(containsString("Alice"));
+        given().get(MOCK + "/users_yaml/users/1").then().statusCode(404);
     }
 
     /** Dev mode scans for changes when the application receives a request. */

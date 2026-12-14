@@ -7,9 +7,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.eclipse.microprofile.config.Config;
 import org.eclipse.microprofile.config.ConfigProvider;
@@ -18,9 +16,9 @@ import org.jboss.logging.Logger;
 import io.quarkiverse.openapi.generator.items.MoquBuildItem;
 import io.quarkiverse.openapi.generator.items.MoquProjectBuildItem;
 import io.quarkiverse.openapi.generator.moqu.MoquConfig;
-import io.quarkiverse.openapi.generator.moqu.deployment.MoquLastValid;
 import io.quarkiverse.openapi.generator.moqu.deployment.MoquSpec;
 import io.quarkiverse.openapi.generator.moqu.deployment.MoquSpecDiscovery;
+import io.quarkiverse.openapi.moqu.MoquParseException;
 import io.quarkiverse.openapi.moqu.OpenAPIMoquImporter;
 import io.quarkus.bootstrap.workspace.WorkspaceModule;
 import io.quarkus.deployment.IsDevServicesSupportedByLaunchMode;
@@ -36,9 +34,6 @@ import io.quarkus.runtime.util.ClassPathUtils;
 public class MoquProjectProcessor {
 
     private static final Logger LOGGER = Logger.getLogger(MoquProjectProcessor.class);
-
-    /** Survives dev-mode restarts, which keep the deployment class loader. */
-    private static final Map<LaunchMode, MoquLastValid> LAST_VALID = new ConcurrentHashMap<>();
 
     static final String CLIENT_INPUT_BASE_DIR = "quarkus.openapi-generator.client.input-base-dir";
 
@@ -149,19 +144,22 @@ public class MoquProjectProcessor {
     }
 
     @BuildStep(onlyIf = IsDevServicesSupportedByLaunchMode.class)
-    void consume(Optional<MoquProjectBuildItem> moquProject, LaunchModeBuildItem launchMode,
-            BuildProducer<MoquBuildItem> moquMocks) {
+    void consume(Optional<MoquProjectBuildItem> moquProject, BuildProducer<MoquBuildItem> moquMocks) {
         OpenAPIMoquImporter importer = new OpenAPIMoquImporter();
-        MoquLastValid lastValid = LAST_VALID.computeIfAbsent(launchMode.getLaunchMode(), mode -> new MoquLastValid());
         moquProject.ifPresent(project -> {
             for (MoquSpec spec : project.specs()) {
-                MoquBuildItem item = lastValid.resolve(spec, () -> importer.parse(spec.content()));
-                if (item.error() != null) {
-                    LOGGER.errorf("Moqu: cannot load spec %s: %s%s", spec.id(), item.error().getMessage(),
-                            item.moqu() != null ? " (still serving its last valid version)" : "");
-                }
-                moquMocks.produce(item);
+                moquMocks.produce(parse(importer, spec));
             }
         });
+    }
+
+    /** A spec that cannot be parsed is not mocked: its item carries only the error. */
+    private static MoquBuildItem parse(OpenAPIMoquImporter importer, MoquSpec spec) {
+        try {
+            return new MoquBuildItem(spec, importer.parse(spec.content()), null);
+        } catch (MoquParseException e) {
+            LOGGER.errorf("Moqu: cannot load spec %s: %s. It is not mocked until it can be parsed.", spec.id(), e.getMessage());
+            return new MoquBuildItem(spec, null, e);
+        }
     }
 }

@@ -177,16 +177,6 @@ class MoquClientWiringTest {
     }
 
     @Test
-    void brokenSpecWithLastValidResultStaysWired() {
-        MoquBuildItem valid = client("users_api_yaml", 1);
-        MoquBuildItem brokenKeepingLastValid = new MoquBuildItem(valid.spec(), valid.moqu(),
-                new io.quarkiverse.openapi.moqu.MoquParseException("Cannot parse OpenAPI v3 spec", List.of()));
-
-        assertThat(decide(List.of(brokenKeepingLastValid), nothingConfigured, "dev")).singleElement()
-                .satisfies(d -> assertThat(d.wired()).isTrue());
-    }
-
-    @Test
     void doesNotWireWhenTheClientExtensionIsAbsent() {
         assertThat(MoquClientWiring.decide(List.of(client("users_api_yaml", 1)), config(), nothingConfigured, BASE,
                 "dev", false)).isEmpty();

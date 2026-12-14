@@ -163,7 +163,7 @@ Moqu sets `quarkus.rest-client.<config-key>.url` to the spec's mock, with these 
 == Dev mode
 
 * Edit a spec and send a request to your application: the mock reloads with the new examples, on the same port.
-* If a spec cannot be parsed, the application keeps running. Moqu logs the error and the mock keeps serving the last valid version of that spec.
+* If a spec cannot be parsed, the application keeps running. Moqu logs the error and stops mocking that spec until you fix it, and its REST client is no longer redirected to the mock.
 * To use fixed ports, set `quarkus.openapi-generator.moqu.devservices.port` for dev mode and `quarkus.openapi-generator.moqu.devservices.test-port` for tests. Tests use a free port unless you set `test-port`, so they never collide with a running dev mode. To turn the mock server off, set `quarkus.openapi-generator.moqu.devservices.enabled=false`.
 
 Open the **Moqu Wiremock** page in the Dev UI and pick a spec. The header shows the spec's mock URL and badges for its REST client and its problems; hover a badge for details.
