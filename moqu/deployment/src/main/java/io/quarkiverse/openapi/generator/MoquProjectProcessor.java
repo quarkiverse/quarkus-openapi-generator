@@ -1,6 +1,7 @@
 package io.quarkiverse.openapi.generator;
 
 import java.io.IOException;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -50,11 +51,19 @@ public class MoquProjectProcessor {
                 discovery.discover(clientRoots(curateOutcome, launchMode.getLaunchMode(), appConfig), List.of()));
         // Moqu resources may live in a jar file system that is closed after the consumer returns: read them inside it.
         ClassPathUtils.consumeAsPaths(config.resourceDir(), path -> {
-            if (Files.isDirectory(path)) {
+            if (isApplicationResourceDir(path)) {
                 specs.addAll(discovery.discover(List.of(), List.of(path)));
             }
         });
         return new MoquProjectBuildItem(MoquSpecDiscovery.withUniqueConfigKeys(specs, LOGGER::error));
+    }
+
+    /**
+     * Only the application's own resource directories hold Moqu specs: directories with the same name inside
+     * dependency jars (for example test fixtures shipped by a library) are ignored.
+     */
+    static boolean isApplicationResourceDir(Path path) {
+        return path.getFileSystem() == FileSystems.getDefault() && Files.isDirectory(path);
     }
 
     /**
@@ -88,7 +97,7 @@ public class MoquProjectProcessor {
     void watchOpenApiFiles(MoquConfig config, CurateOutcomeBuildItem curateOutcome, LaunchModeBuildItem launchMode,
             BuildProducer<HotDeploymentWatchedFileBuildItem> watchedPaths) throws IOException {
         ClassPathUtils.consumeAsPaths(config.resourceDir(), path -> {
-            if (Files.exists(path)) {
+            if (isApplicationResourceDir(path)) {
                 watchedPaths.produce(new HotDeploymentWatchedFileBuildItem(path.toString(), Files.isDirectory(path)));
             }
         });

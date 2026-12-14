@@ -80,6 +80,7 @@ public final class MoquDevUiService {
     static final int MAX_CALLS = 200;
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
     private static final HttpClient HTTP = HttpClient.newBuilder()
+            .version(HttpClient.Version.HTTP_1_1)
             .connectTimeout(Duration.ofSeconds(10))
             .followRedirects(HttpClient.Redirect.NEVER)
             .build();
@@ -147,7 +148,11 @@ public final class MoquDevUiService {
             HttpResponse<String> response = HTTP.send(request, HttpResponse.BodyHandlers.ofString());
             long millis = Duration.ofNanos(System.nanoTime() - start).toMillis();
             Map<String, String> headers = new LinkedHashMap<>();
-            response.headers().map().forEach((name, values) -> headers.put(name, String.join(", ", values)));
+            response.headers().map().forEach((name, values) -> {
+                if (!name.startsWith(":")) {
+                    headers.put(name, String.join(", ", values));
+                }
+            });
             return new Response(response.statusCode(), headers, response.body(), millis);
         } catch (IOException e) {
             throw new UncheckedIOException(e);

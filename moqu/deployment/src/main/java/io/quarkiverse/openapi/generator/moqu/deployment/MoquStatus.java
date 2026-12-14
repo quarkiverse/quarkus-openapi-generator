@@ -22,7 +22,8 @@ public final class MoquStatus {
      * @param client the REST client wiring message, or {@code null} for specs that do not generate a client
      * @param clientState the {@link MoquClientWiring.Reason} name, or {@code null} for specs that do not generate a client
      */
-    public record SpecRow(String id, int stubs, List<String> warnings, String error, String client, String clientState) {
+    public record SpecRow(String id, String configKey, int stubs, List<String> warnings, String error, String client,
+            String clientState) {
     }
 
     private MoquStatus() {
@@ -50,6 +51,7 @@ public final class MoquStatus {
                     : null;
             return new SpecRow(
                     item.spec().id(),
+                    item.spec().configKey(),
                     item.stubCount(),
                     item.moqu() == null ? List.of()
                             : item.moqu().getWarnings().stream().map(MoquStatus::describe).toList(),

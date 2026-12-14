@@ -155,7 +155,11 @@ To mock a spec without generating a client, put it in `src/main/resources/openap
 * If a spec cannot be parsed, the application keeps running. Moqu logs the error and the mock keeps serving the last valid version of that spec.
 * To use fixed ports, set `quarkus.openapi-generator.moqu.devservices.port` for dev mode and `quarkus.openapi-generator.moqu.devservices.test-port` for tests. Tests use a free port unless you set `test-port`, so they never collide with a running dev mode. To turn the mock server off, set `quarkus.openapi-generator.moqu.devservices.enabled=false`.
 
-The **Moqu Wiremock** page in the Dev UI shows the mock server URL and, for each spec, its stubs, which REST client uses it, and the operations or errors that produced no stub.
+Open the **Moqu Wiremock** page in the Dev UI and pick a spec. The header shows the spec's mock URL and badges for its REST client and its problems; hover a badge for details.
+
+* **Endpoints** lists each operation with its examples. Select an example to prefill the request, edit the path if you want, and click **Send** to see the response. **Copy curl**, **View WireMock mapping** and **Download mappings** work on the selected spec. Operations without a stub show why.
+* **Contract** edits the spec file in `src/`. Click **Validate** to check it, then **Save**: the mock reloads with your changes. Saving a spec that cannot be parsed asks for confirmation, because the REST client generator reads the same file.
+* **Call log** lists the requests the mock received, newest first, with the example that answered. A request without a stub shows the closest one and what did not match.
 
 [[wiremock-mappings]]
 == Exporting the WireMock mappings

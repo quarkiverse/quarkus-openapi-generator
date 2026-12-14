@@ -45,9 +45,10 @@ class MoquStatusTest {
 
         assertThat(snapshot.url()).isEqualTo("http://localhost:5");
         assertThat(snapshot.specs()).containsExactly(
-                new MoquStatus.SpecRow("users-api.yaml", 1, List.of("GET /ping: no examples"), null,
+                new MoquStatus.SpecRow("users-api.yaml", "users_api_yaml", 1, List.of("GET /ping: no examples"), null,
                         "Moqu: REST client 'users_api_yaml' -> http://localhost:5/users_api_yaml", "WIRED"),
-                new MoquStatus.SpecRow("broken.yaml", 0, List.of(), "Cannot parse OpenAPI v3 spec: bad", null, null));
+                new MoquStatus.SpecRow("broken.yaml", "broken_yaml", 0, List.of(), "Cannot parse OpenAPI v3 spec: bad", null,
+                        null));
     }
 
     @Test

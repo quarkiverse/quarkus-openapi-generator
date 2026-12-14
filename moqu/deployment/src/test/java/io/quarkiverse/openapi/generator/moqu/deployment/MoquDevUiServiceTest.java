@@ -184,6 +184,7 @@ class MoquDevUiServiceTest {
 
         assertThat(response.status()).isEqualTo(200);
         assertThat(response.headers()).containsEntry("content-type", "application/json");
+        assertThat(response.headers().keySet()).noneMatch(name -> name.startsWith(":"));
         assertThat(response.body()).contains("Alice");
     }
 
