@@ -34,7 +34,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
-import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 import org.eclipse.microprofile.config.Config;
 import org.openapitools.codegen.config.GlobalSettings;
 import org.slf4j.Logger;
@@ -47,7 +46,6 @@ import io.quarkiverse.openapi.generator.deployment.CodegenConfig.ConfigName;
 import io.quarkiverse.openapi.generator.deployment.circuitbreaker.CircuitBreakerConfigurationParser;
 import io.quarkiverse.openapi.generator.deployment.wrapper.OpenApiClientGeneratorWrapper;
 import io.quarkus.bootstrap.prebuild.CodeGenException;
-import io.quarkus.builder.Version;
 import io.quarkus.deployment.Capability;
 import io.quarkus.deployment.CodeGenContext;
 import io.quarkus.deployment.CodeGenProvider;
@@ -69,10 +67,6 @@ public abstract class OpenApiGeneratorCodeGenBase implements CodeGenProvider {
     static final Set<String> SUPPORTED_EXTENSIONS_WITH_LEADING_DOT = Set.of("." + YAML, "." + YML, "." + JSON);
 
     private static final String DEFAULT_PACKAGE = "org.openapi.quarkus";
-
-    private static final DefaultArtifactVersion BREAKING_QUARKUS_VERSION = new DefaultArtifactVersion("3.4.1");
-    private static final DefaultArtifactVersion TARGET_QUARKUS_VERSION = new DefaultArtifactVersion(Version.getVersion());
-    private static final String REST_CLIENT_REACTIVE_JACKSON_BEFORE_QUARKUS_3_4_1 = "io.quarkus.rest.client.reactive.jackson";
 
     private static final Logger LOGGER = LoggerFactory.getLogger(OpenApiGeneratorCodeGenBase.class);
 
@@ -131,7 +125,7 @@ public abstract class OpenApiGeneratorCodeGenBase implements CodeGenProvider {
         if (Files.isDirectory(openApiDir)) {
             boolean isHibernateValidatorPresent = isHibernateValidatorPresent(context);
 
-            if (!isProvidedJacksonDependency(context) && !isJacksonReactiveClientPresent(context)) {
+            if (!isProvidedJacksonDependency(context) && !isRestClientJacksonPresent(context)) {
                 throw new CodeGenException(
                         "You need to add io.quarkus:quarkus-rest-client-jackson to your dependencies. "
                                 + "quarkus-openapi-generator only supports Quarkus REST Client (REST Client Reactive); "
@@ -184,8 +178,8 @@ public abstract class OpenApiGeneratorCodeGenBase implements CodeGenProvider {
         return false;
     }
 
-    private static boolean isJacksonReactiveClientPresent(CodeGenContext context) {
-        return isExtensionCapabilityPresent(context, determineRestClientReactiveJacksonCapabilityId());
+    private static boolean isRestClientJacksonPresent(CodeGenContext context) {
+        return isExtensionCapabilityPresent(context, Capability.REST_CLIENT_REACTIVE_JACKSON);
     }
 
     protected static boolean isHibernateValidatorPresent(CodeGenContext context) {
@@ -208,14 +202,6 @@ public abstract class OpenApiGeneratorCodeGenBase implements CodeGenProvider {
         return context.applicationModel().getExtensionCapabilities().stream()
                 .flatMap(extensionCapability -> extensionCapability.getProvidesCapabilities().stream())
                 .anyMatch(capability::equals);
-    }
-
-    private static String determineRestClientReactiveJacksonCapabilityId() {
-        if (TARGET_QUARKUS_VERSION.compareTo(BREAKING_QUARKUS_VERSION) < 0) {
-            // in case the target Quarkus version is older than 3.4.1 we need to return the old Capability id for REST_CLIENT_REACTIVE_JACKSON
-            return REST_CLIENT_REACTIVE_JACKSON_BEFORE_QUARKUS_3_4_1;
-        }
-        return Capability.REST_CLIENT_REACTIVE_JACKSON;
     }
 
     protected void generate(OpenApiGeneratorOptions options) {
