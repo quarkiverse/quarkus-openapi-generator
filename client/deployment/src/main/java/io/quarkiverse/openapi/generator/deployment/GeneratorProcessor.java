@@ -28,7 +28,6 @@ import io.quarkiverse.openapi.generator.markers.BasicAuthenticationMarker;
 import io.quarkiverse.openapi.generator.markers.BearerAuthenticationMarker;
 import io.quarkiverse.openapi.generator.markers.OauthAuthenticationMarker;
 import io.quarkiverse.openapi.generator.markers.OperationMarker;
-import io.quarkiverse.openapi.generator.oidc.ClassicOidcClientRequestFilterDelegate;
 import io.quarkiverse.openapi.generator.oidc.OidcAuthenticationRecorder;
 import io.quarkiverse.openapi.generator.oidc.ReactiveOidcClientRequestFilterDelegate;
 import io.quarkiverse.openapi.generator.oidc.providers.OAuth2AuthenticationProvider;
@@ -40,8 +39,6 @@ import io.quarkiverse.openapi.generator.providers.CredentialsProvider;
 import io.quarkiverse.openapi.generator.providers.OperationAuthInfo;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
-import io.quarkus.deployment.Capabilities;
-import io.quarkus.deployment.Capability;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.annotations.ExecutionTime;
@@ -97,7 +94,7 @@ public class GeneratorProcessor {
     }
 
     @BuildStep
-    void registerOidcClientBean(Capabilities capabilities, CombinedIndexBuildItem beanArchiveBuildItem,
+    void registerOidcClientBean(CombinedIndexBuildItem beanArchiveBuildItem,
             BuildProducer<AdditionalBeanBuildItem> producer) {
         if (!isClassPresentAtRuntime(ABSTRACT_TOKEN_PRODUCER)) {
             LOGGER.debug("{} class not found in runtime, skipping OidcClientRequestFilterDelegate bean generation",
@@ -117,13 +114,8 @@ public class GeneratorProcessor {
                 "{} class found in runtime and OAuth2 authentication markers found, producing OidcClientRequestFilterDelegate bean generation",
                 ABSTRACT_TOKEN_PRODUCER);
 
-        if (capabilities.isPresent(Capability.REST_CLIENT_REACTIVE)) {
-            producer.produce(AdditionalBeanBuildItem.builder().addBeanClass(ReactiveOidcClientRequestFilterDelegate.class)
-                    .setDefaultScope(DotName.createSimple(Dependent.class)).setUnremovable().build());
-        } else {
-            producer.produce(AdditionalBeanBuildItem.builder().addBeanClass(ClassicOidcClientRequestFilterDelegate.class)
-                    .setDefaultScope(DotName.createSimple(Dependent.class)).setUnremovable().build());
-        }
+        producer.produce(AdditionalBeanBuildItem.builder().addBeanClass(ReactiveOidcClientRequestFilterDelegate.class)
+                .setDefaultScope(DotName.createSimple(Dependent.class)).setUnremovable().build());
     }
 
     @BuildStep
@@ -179,7 +171,7 @@ public class GeneratorProcessor {
                                         .distinct()
                                         .collect(Collectors.joining(", "))
                                 +
-                                " but quarkus-openapi-generator-oidc and quarkus-rest-client-oidc-filter or quarkus-oidc-client-reactive-filter are not on the classpath. "
+                                " but quarkus-openapi-generator-oidc and quarkus-rest-client-oidc-filter are not on the classpath. "
                                 +
                                 "Please add those dependencies to your project. See https://docs.quarkiverse.io/quarkus-openapi-generator/dev/client.html#_oauth2_authentication");
             }
