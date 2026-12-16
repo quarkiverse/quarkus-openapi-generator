@@ -17,6 +17,8 @@ import jakarta.ws.rs.core.MultivaluedMap;
 import org.assertj.core.api.Assertions;
 import org.eclipse.microprofile.config.Config;
 import org.eclipse.microprofile.config.ConfigProvider;
+import org.jboss.resteasy.reactive.client.impl.ClientRequestContextImpl;
+import org.jboss.resteasy.reactive.client.impl.RestClientRequestContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,6 +34,7 @@ import io.quarkiverse.openapi.generator.AuthConfig;
 import io.quarkiverse.openapi.generator.oidc.providers.OAuth2AuthenticationProvider;
 import io.quarkiverse.openapi.generator.providers.ConfigCredentialsProvider;
 import io.quarkus.oidc.client.Tokens;
+import io.smallrye.mutiny.Uni;
 
 @ExtendWith(MockitoExtension.class)
 public class OAuth2AuthenticationProviderTest {
@@ -43,15 +46,16 @@ public class OAuth2AuthenticationProviderTest {
     private static final String PROPAGATED_TOKEN = "PROPAGATED_TOKEN";
 
     private static final String HEADER_NAME = "HEADER_NAME";
+    @Mock
+    private ClientRequestContextImpl reactiveRequestContext;
 
     @Mock
-    private ClientRequestContext requestContext;
-
+    private RestClientRequestContext restClientRequestContext;
     private MultivaluedMap<String, Object> headers;
 
-    private ClassicOidcClientRequestFilterDelegate classicDelegate;
-
+    private ReactiveOidcClientRequestFilterDelegate reactiveDelegate;
     private static final Tokens token = new Tokens(ACCESS_TOKEN, Long.MAX_VALUE, null, "", Long.MAX_VALUE, null, "");
+    private static final Uni<Tokens> uniToken = Uni.createFrom().item(token);
 
     private OAuth2AuthenticationProvider provider;
 
@@ -59,25 +63,30 @@ public class OAuth2AuthenticationProviderTest {
     void setUp() {
         headers = new MultivaluedHashMap<>();
         headers.put(HttpHeaders.AUTHORIZATION, Collections.singletonList("TEST"));
-        Mockito.lenient().doReturn(headers).when(requestContext).getHeaders();
-
-        classicDelegate = Mockito.mock(ClassicOidcClientRequestFilterDelegate.class);
-        Mockito.lenient().when(classicDelegate.awaitTokens()).thenReturn(token);
+        Mockito.lenient().doReturn(headers).when(reactiveRequestContext).getHeaders();
+        Mockito.lenient().doReturn(restClientRequestContext).when(reactiveRequestContext).getRestClientRequestContext();
+        Mockito.lenient().doAnswer(invocationOnMock -> restClientRequestContext.setSuspended(true))
+                .when(restClientRequestContext).suspend();
+        Mockito.lenient().doAnswer(invocationOnMock -> restClientRequestContext.setSuspended(false))
+                .when(restClientRequestContext).resume();
+        reactiveDelegate = Mockito.mock(ReactiveOidcClientRequestFilterDelegate.class);
         try {
-            Mockito.lenient().doCallRealMethod().when(classicDelegate).filter(requestContext);
+            Mockito.lenient().doCallRealMethod().when(reactiveDelegate).filter(Mockito.any(ClientRequestContext.class));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-        provider = createClassicProvider();
+        Mockito.lenient().doCallRealMethod().when(reactiveDelegate).filter(reactiveRequestContext);
+        Mockito.lenient().when(reactiveDelegate.getTokens()).thenReturn(uniToken);
 
+        provider = createProvider();
     }
 
-    private OAuth2AuthenticationProvider createClassicProvider() {
-        return new OAuth2AuthenticationProvider(AUTH_SCHEME_NAME, OPEN_API_FILE_SPEC_ID, classicDelegate, List.of(),
+    protected OAuth2AuthenticationProvider createProvider() {
+        return new OAuth2AuthenticationProvider(AUTH_SCHEME_NAME, OPEN_API_FILE_SPEC_ID, reactiveDelegate, List.of(),
                 new ConfigCredentialsProvider());
     }
 
-    private void assertHeader(MultivaluedMap<String, Object> headers, String headerName, String value) {
+    protected void assertHeader(MultivaluedMap<String, Object> headers, String headerName, String value) {
         Assertions.assertThat(headers.getFirst(headerName))
                 .isNotNull()
                 .isEqualTo(value);
@@ -90,19 +99,23 @@ public class OAuth2AuthenticationProviderTest {
     }
 
     @Test
-    void filterClassic() throws IOException {
+    void filterWithDelegate() throws IOException, InterruptedException {
         filter(provider, "Bearer " + ACCESS_TOKEN);
     }
 
-    private void filter(OAuth2AuthenticationProvider provider, String expectedAuthorizationHeader) throws IOException {
-        provider.filter(requestContext);
+    private void filter(OAuth2AuthenticationProvider provider, String expectedAuthorizationHeader)
+            throws IOException, InterruptedException {
+        provider.filter(reactiveRequestContext);
+        while (reactiveRequestContext.getRestClientRequestContext().isSuspended()) {
+            Thread.sleep(1000);
+        }
         assertHeader(headers, HttpHeaders.AUTHORIZATION, expectedAuthorizationHeader);
     }
 
     @ParameterizedTest
     @MethodSource("filterWithPropagationTestValues")
     void filterWithPropagation(String headerName,
-            String expectedAuthorizationHeader) throws IOException {
+            String expectedAuthorizationHeader) throws IOException, InterruptedException {
         String propagatedHeaderName;
         if (headerName == null) {
             propagatedHeaderName = propagationHeaderName(OPEN_API_FILE_SPEC_ID, AUTH_SCHEME_NAME,
@@ -124,5 +137,4 @@ public class OAuth2AuthenticationProviderTest {
             filter(provider, expectedAuthorizationHeader);
         }
     }
-
 }
