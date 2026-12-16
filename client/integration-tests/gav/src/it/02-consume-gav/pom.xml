@@ -25,7 +25,7 @@
         <tested.version>@project.version@</tested.version>
 
         <version.assertj.core>3.27.7</version.assertj.core>
-        <version.surefire.plugin>3.6.1</version.surefire.plugin>
+        <version.surefire.plugin>3.7.0</version.surefire.plugin>
     </properties>
 
     <dependencyManagement>
