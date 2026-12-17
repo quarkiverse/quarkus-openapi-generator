@@ -442,7 +442,7 @@ public class OpenApiClientGeneratorWrapperTest {
     void verifyReactiveMultipartFormCanUseClientMultipartForm() throws URISyntaxException, FileNotFoundException {
         List<File> generatedFiles = createGeneratorWrapper("multipart-openapi.yml")
                 .withSkipFormModelConfig("false")
-                .withResteasyReactiveClientForm(true)
+                .withClientMultipartForm(true)
                 .generate("org.acme");
         assertThat(generatedFiles).isNotEmpty();
 

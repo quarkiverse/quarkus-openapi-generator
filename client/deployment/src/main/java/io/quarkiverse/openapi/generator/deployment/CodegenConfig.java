@@ -96,7 +96,7 @@ public interface CodegenConfig extends GlobalCodegenConfig {
         METHOD_PER_MEDIA_TYPE("method-per-media-type"),
         PREFERRED_CONTENT_TYPE("preferred-content-type"),
         NAME_MAPPINGS("name-mappings"),
-        RESTEASY_REACTIVE_CLIENT_FORM("resteasy-reactive-client-form"),
+        CLIENT_MULTIPART_FORM("use-client-multipart-form"),
         USE_ONE_OF_INTERFACES("use-one-of-interfaces"),
         IMPLICIT_HEADERS("implicit-headers"),
         IMPLICIT_HEADERS_REGEX("implicit-headers-regex");
