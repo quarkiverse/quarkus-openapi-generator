@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.eclipse.microprofile.config.Config;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,6 +25,7 @@ import io.quarkiverse.openapi.server.generator.deployment.codegen.ServerCodegenS
 import io.quarkus.bootstrap.prebuild.CodeGenException;
 import io.quarkus.deployment.CodeGenContext;
 import io.quarkus.deployment.CodeGenProvider;
+import io.smallrye.config.Config;
 import io.swagger.v3.core.util.Json;
 import io.swagger.v3.core.util.Json31;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -58,7 +58,7 @@ public class ApicurioOpenApiServerCodegen implements CodeGenProvider {
     }
 
     @Override
-    public boolean shouldRun(Path sourceDir, io.smallrye.config.Config config) {
+    public boolean shouldRun(Path sourceDir, Config config) {
 
         // Only run for the main source directory to prevent multiple executions
         // when the project has multiple source roots
