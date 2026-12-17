@@ -454,9 +454,9 @@ endif::add-copy-button-to-env-var[]
 |boolean
 |`+++true+++`
 
-a|icon:lock[title=Fixed at build time] [[quarkus-openapi-generator_quarkus-openapi-generator-client-resteasy-reactive-client-form]] [.property-path]##link:#quarkus-openapi-generator_quarkus-openapi-generator-client-resteasy-reactive-client-form[`+++quarkus.openapi-generator.client.resteasy-reactive-client-form+++`]##
+a|icon:lock[title=Fixed at build time] [[quarkus-openapi-generator_quarkus-openapi-generator-client-use-client-multipart-form]] [.property-path]##link:#quarkus-openapi-generator_quarkus-openapi-generator-client-use-client-multipart-form[`+++quarkus.openapi-generator.client.use-client-multipart-form+++`]##
 ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.openapi-generator.client.resteasy-reactive-client-form+++[]
+config_property_copy_button:+++quarkus.openapi-generator.client.use-client-multipart-form+++[]
 endif::add-copy-button-to-config-props[]
 
 
@@ -466,10 +466,10 @@ Use `org.jboss.resteasy.reactive.client.api.ClientMultipartForm` for multipart r
 
 
 ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_OPENAPI_GENERATOR_CLIENT_RESTEASY_REACTIVE_CLIENT_FORM+++[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OPENAPI_GENERATOR_CLIENT_USE_CLIENT_MULTIPART_FORM+++[]
 endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_OPENAPI_GENERATOR_CLIENT_RESTEASY_REACTIVE_CLIENT_FORM+++`
+Environment variable: `+++QUARKUS_OPENAPI_GENERATOR_CLIENT_USE_CLIENT_MULTIPART_FORM+++`
 endif::add-copy-button-to-env-var[]
 --
 |boolean
@@ -1347,9 +1347,9 @@ endif::add-copy-button-to-env-var[]
 |boolean
 |`+++true+++`
 
-a|icon:lock[title=Fixed at build time] [[quarkus-openapi-generator_quarkus-openapi-generator-client-spec-spec-item-resteasy-reactive-client-form]] [.property-path]##link:#quarkus-openapi-generator_quarkus-openapi-generator-client-spec-spec-item-resteasy-reactive-client-form[`+++quarkus.openapi-generator.client.spec."spec-item".resteasy-reactive-client-form+++`]##
+a|icon:lock[title=Fixed at build time] [[quarkus-openapi-generator_quarkus-openapi-generator-client-spec-spec-item-use-client-multipart-form]] [.property-path]##link:#quarkus-openapi-generator_quarkus-openapi-generator-client-spec-spec-item-use-client-multipart-form[`+++quarkus.openapi-generator.client.spec."spec-item".use-client-multipart-form+++`]##
 ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.openapi-generator.client.spec."spec-item".resteasy-reactive-client-form+++[]
+config_property_copy_button:+++quarkus.openapi-generator.client.spec."spec-item".use-client-multipart-form+++[]
 endif::add-copy-button-to-config-props[]
 
 
@@ -1359,10 +1359,10 @@ Use `org.jboss.resteasy.reactive.client.api.ClientMultipartForm` for multipart r
 
 
 ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_OPENAPI_GENERATOR_CLIENT_SPEC__SPEC_ITEM__RESTEASY_REACTIVE_CLIENT_FORM+++[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OPENAPI_GENERATOR_CLIENT_SPEC__SPEC_ITEM__USE_CLIENT_MULTIPART_FORM+++[]
 endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_OPENAPI_GENERATOR_CLIENT_SPEC__SPEC_ITEM__RESTEASY_REACTIVE_CLIENT_FORM+++`
+Environment variable: `+++QUARKUS_OPENAPI_GENERATOR_CLIENT_SPEC__SPEC_ITEM__USE_CLIENT_MULTIPART_FORM+++`
 endif::add-copy-button-to-env-var[]
 --
 |boolean

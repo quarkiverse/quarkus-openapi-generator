@@ -48,7 +48,7 @@ public interface MultipartService {
 }
 ----
 
-If you prefer to build the multipart body programmatically, enable the `resteasy-reactive-client-form` property for the spec. In that mode the generated method accepts `org.jboss.resteasy.reactive.client.api.ClientMultipartForm` instead of a generated multipart POJO.
+If you prefer to build the multipart body programmatically, enable the `use-client-multipart-form` property for the spec. In that mode the generated method accepts `org.jboss.resteasy.reactive.client.api.ClientMultipartForm` instead of a generated multipart POJO.
 
 [source,java]
 ----
@@ -66,7 +66,7 @@ public interface MultipartService {
 
 See https://quarkus.io/guides/rest-client#multipart[Quarkus - Using the REST Client: Multipart] for more details.
 
-IMPORTANT: The `ClientMultipartForm` option must be enabled explicitly with `resteasy-reactive-client-form=true`.
+IMPORTANT: The `ClientMultipartForm` option must be enabled explicitly with `use-client-multipart-form=true`.
 
 `baseURI` value of `RegisterRestClient` annotation is extracted from the `servers` section of the file, if present. If not, it will be left empty and it is expected you set up the uri to be used in your configuration.
 

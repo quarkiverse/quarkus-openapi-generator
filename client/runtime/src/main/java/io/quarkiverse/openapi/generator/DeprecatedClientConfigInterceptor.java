@@ -53,6 +53,7 @@ public class DeprecatedClientConfigInterceptor extends DeprecatedKeysConfigSourc
         renames.put("validateSpec", "validate-spec");
         renames.put("mutiny", "use-reactive");
         renames.put("open-api-normalizer", "openapi-normalizer");
+        renames.put("resteasy-reactive-client-form", "use-client-multipart-form");
         return renames;
     }
 

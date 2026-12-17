@@ -130,6 +130,9 @@ A few properties were renamed to follow the same naming as the server and the ot
 
 |`open-api-normalizer`
 |`openapi-normalizer`
+
+|`resteasy-reactive-client-form`
+|`use-client-multipart-form`
 |===
 
 For example, `quarkus.openapi-generator.codegen.spec.petstore_json.mutiny=true` becomes `quarkus.openapi-generator.client.spec.petstore_json.use-reactive=true`.

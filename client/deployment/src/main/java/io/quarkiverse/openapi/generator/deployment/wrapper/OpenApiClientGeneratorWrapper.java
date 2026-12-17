@@ -439,8 +439,8 @@ public class OpenApiClientGeneratorWrapper {
         return this;
     }
 
-    public OpenApiClientGeneratorWrapper withResteasyReactiveClientForm(final Boolean resteasyReactiveClientForm) {
-        this.configurator.addAdditionalProperty("is-resteasy-reactive-client-form", resteasyReactiveClientForm);
+    public OpenApiClientGeneratorWrapper withClientMultipartForm(final Boolean clientMultipartForm) {
+        this.configurator.addAdditionalProperty("is-resteasy-reactive-client-form", clientMultipartForm);
         return this;
     }
 

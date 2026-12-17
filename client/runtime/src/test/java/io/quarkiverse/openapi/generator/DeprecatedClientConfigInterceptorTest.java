@@ -71,6 +71,8 @@ class DeprecatedClientConfigInterceptorTest {
                 "quarkus.openapi-generator.client.use-reactive.return-response");
         assertMapped("quarkus.openapi-generator.codegen.open-api-normalizer.REF_AS_PARENT_IN_ALLOF",
                 "quarkus.openapi-generator.client.openapi-normalizer.REF_AS_PARENT_IN_ALLOF");
+        assertMapped("quarkus.openapi-generator.codegen.resteasy-reactive-client-form",
+                "quarkus.openapi-generator.client.use-client-multipart-form");
     }
 
     @Test
@@ -79,6 +81,8 @@ class DeprecatedClientConfigInterceptorTest {
                 "quarkus.openapi-generator.client.spec.petstore_yaml.use-reactive.operation-ids");
         assertMapped("quarkus.openapi-generator.codegen.spec.petstore_yaml.validateSpec",
                 "quarkus.openapi-generator.client.spec.petstore_yaml.validate-spec");
+        assertMapped("quarkus.openapi-generator.codegen.spec.petstore_yaml.resteasy-reactive-client-form",
+                "quarkus.openapi-generator.client.spec.petstore_yaml.use-client-multipart-form");
     }
 
     @Test

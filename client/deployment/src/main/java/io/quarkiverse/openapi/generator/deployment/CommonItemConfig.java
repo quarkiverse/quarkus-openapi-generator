@@ -198,9 +198,9 @@ public interface CommonItemConfig {
      * Use {@link org.jboss.resteasy.reactive.client.api.ClientMultipartForm} for multipart request bodies. This avoids
      * generating a multipart form POJO and lets callers build multipart payloads programmatically.
      */
-    @WithName("resteasy-reactive-client-form")
+    @WithName("use-client-multipart-form")
     @WithDefault("false")
-    Optional<Boolean> resteasyReactiveClientForm();
+    Optional<Boolean> useClientMultipartForm();
 
     /**
      * Which CDI scope annotation (if any) should be placed on the generated API. Defaults to
