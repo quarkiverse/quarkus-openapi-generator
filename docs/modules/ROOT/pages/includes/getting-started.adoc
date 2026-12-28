@@ -156,7 +156,7 @@ quarkus.openapi-generator.client.spec.petstore_json.additional-api-type-annotati
 
 WARNING: Note that the file name`petstore_json`is used to configure the specific information for each spec. We follow the https://github.com/eclipse/microprofile-config/blob/master/spec/src/main/asciidoc/configsources.asciidoc#environment-variables-mapping-rules[Environment Variables Mapping Rules] from Microprofile Configuration to sanitize the OpenAPI spec filename. Any non-alphabetic characters are replaced by an underscore `_`.
 
-Run `mvn compile` to generate your classes in `target/generated-sources/open-api-json` path:
+Run `mvn compile` to generate your classes in `target/generated-sources/open-api` path:
 
 [source]
 ----
@@ -175,6 +175,13 @@ Run `mvn compile` to generate your classes in `target/generated-sources/open-api
     - Tag.java
     - User.java
 ----
+
+[NOTE]
+====
+The output directory is defined by the Quarkus build tool plugin, not by this extension. With Gradle, run `./gradlew compileJava` (or `./gradlew quarkusGenerateCode`) and the classes are generated in `build/classes/java/quarkus-generated-sources/open-api` instead of `build/generated-sources`.
+
+Gradle compiles this directory together with your own sources, so no extra configuration is needed in the build. If your IDE does not recognize the generated classes, add this directory as a source folder.
+====
 
 You can reference the generated code in your project, for example:
 
