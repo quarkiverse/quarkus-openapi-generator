@@ -1,7 +1,6 @@
 package io.quarkiverse.openapi.generator.providers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.lenient;
@@ -112,21 +111,11 @@ class BaseCompositeAuthenticationProviderTest {
 
     //region Config mock helpers (OpenAPI spec ID tests)
 
-    private BaseCompositeAuthenticationProvider createProviderWithConfig(String specId, Optional<String> urlValue,
+    private BaseCompositeAuthenticationProvider createProviderWithConfig(String specId, Optional<Boolean> exclusiveAuth,
             List<AuthProvider> authProviders) {
-        return createProviderWithConfig(specId, urlValue, Optional.empty(), authProviders);
-    }
-
-    private BaseCompositeAuthenticationProvider createProviderWithConfig(String specId, Optional<String> urlValue,
-            Optional<Boolean> exclusiveAuth, List<AuthProvider> authProviders) {
         try (MockedStatic<ConfigProvider> configMock = mockStatic(ConfigProvider.class)) {
             Config config = mock(Config.class);
             configMock.when(ConfigProvider::getConfig).thenReturn(config);
-            when(config.getOptionalValue(
-                    BaseCompositeAuthenticationProvider.REST_CLIENT_URL_CONFIG_PREFIX + specId
-                            + BaseCompositeAuthenticationProvider.REST_CLIENT_URL_CONFIG_SUFFIX,
-                    String.class))
-                    .thenReturn(urlValue);
             when(config.getOptionalValue(
                     BaseCompositeAuthenticationProvider.EXCLUSIVE_AUTH_CONFIG_PREFIX + specId
                             + BaseCompositeAuthenticationProvider.EXCLUSIVE_AUTH_CONFIG_SUFFIX,
@@ -134,33 +123,6 @@ class BaseCompositeAuthenticationProviderTest {
                     .thenReturn(exclusiveAuth);
             return new BaseCompositeAuthenticationProvider(specId, authProviders);
         }
-    }
-
-    private BaseCompositeAuthenticationProvider createProviderWithConfig(String specId, Optional<String> urlValue) {
-        return createProviderWithConfig(specId, urlValue, Optional.empty(), List.of());
-    }
-
-    private void withConfigMockThrows(String specId, Optional<String> urlValue, ThrowingRunnable action) throws IOException {
-        try (MockedStatic<ConfigProvider> configMock = mockStatic(ConfigProvider.class)) {
-            Config config = mock(Config.class);
-            configMock.when(ConfigProvider::getConfig).thenReturn(config);
-            when(config.getOptionalValue(
-                    BaseCompositeAuthenticationProvider.REST_CLIENT_URL_CONFIG_PREFIX + specId
-                            + BaseCompositeAuthenticationProvider.REST_CLIENT_URL_CONFIG_SUFFIX,
-                    String.class))
-                    .thenReturn(urlValue);
-            lenient().when(config.getOptionalValue(
-                    BaseCompositeAuthenticationProvider.EXCLUSIVE_AUTH_CONFIG_PREFIX + specId
-                            + BaseCompositeAuthenticationProvider.EXCLUSIVE_AUTH_CONFIG_SUFFIX,
-                    Boolean.class))
-                    .thenReturn(Optional.empty());
-            action.run();
-        }
-    }
-
-    @FunctionalInterface
-    private interface ThrowingRunnable {
-        void run() throws IOException;
     }
 
     private ClientRequestContext mockRequestContext(String method, String uri) {
@@ -329,7 +291,7 @@ class BaseCompositeAuthenticationProviderTest {
         givenProviderWillAuthenticate(provider1, headers, "Bearer token1");
 
         BaseCompositeAuthenticationProvider composite = createProviderWithConfig(
-                "my_spec_yaml", Optional.empty(), Optional.of(true), List.of(provider1, provider2));
+                "my_spec_yaml", Optional.of(true), List.of(provider1, provider2));
 
         composite.filter(requestContext);
 
@@ -354,7 +316,7 @@ class BaseCompositeAuthenticationProviderTest {
         givenProviderWillAuthenticate(provider2, headers, "Bearer token2");
 
         BaseCompositeAuthenticationProvider composite = createProviderWithConfig(
-                "my_spec_yaml", Optional.empty(), Optional.of(true), List.of(provider1, provider2));
+                "my_spec_yaml", Optional.of(true), List.of(provider1, provider2));
 
         composite.filter(requestContext);
 
@@ -365,47 +327,7 @@ class BaseCompositeAuthenticationProviderTest {
 
     //endregion
 
-    //region OpenAPI spec ID and base URL path tests
-
-    @Test
-    void getBaseUrlPathReturnsNullWhenNoSpecId() {
-        BaseCompositeAuthenticationProvider provider = new BaseCompositeAuthenticationProvider(List.of());
-        assertNull(provider.getBaseUrlPath());
-    }
-
-    @Test
-    void getBaseUrlPathReturnsNullWhenNoConfiguredUrl() {
-        BaseCompositeAuthenticationProvider provider = createProviderWithConfig("my_spec_yaml", Optional.empty());
-        assertNull(provider.getBaseUrlPath());
-    }
-
-    @Test
-    void getBaseUrlPathReturnsPathFromConfiguredUrl() {
-        BaseCompositeAuthenticationProvider provider = createProviderWithConfig("my_spec_yaml",
-                Optional.of("https://example.com/my-apigwstage/v1"));
-        assertEquals("/my-apigwstage/v1", provider.getBaseUrlPath());
-    }
-
-    @Test
-    void getBaseUrlPathReturnsNullForRootPath() {
-        BaseCompositeAuthenticationProvider provider = createProviderWithConfig("my_spec_yaml",
-                Optional.of("https://example.com"));
-        assertNull(provider.getBaseUrlPath());
-    }
-
-    @Test
-    void getBaseUrlPathReturnsNullForRootPathWithSlash() {
-        BaseCompositeAuthenticationProvider provider = createProviderWithConfig("my_spec_yaml",
-                Optional.of("https://example.com/"));
-        assertNull(provider.getBaseUrlPath());
-    }
-
-    @Test
-    void getBaseUrlPathStripsTrailingSlash() {
-        BaseCompositeAuthenticationProvider provider = createProviderWithConfig("my_spec_yaml",
-                Optional.of("https://example.com/api/v1/"));
-        assertEquals("/api/v1", provider.getBaseUrlPath());
-    }
+    //region OpenAPI spec ID tests
 
     @Test
     void canFilterWithNoOpenApiSpecIdStillWorks() throws IOException {
@@ -418,12 +340,6 @@ class BaseCompositeAuthenticationProviderTest {
 
         provider.filter(ctx);
         verify(authProvider).filter(ctx);
-    }
-
-    @Test
-    void backwardCompatibilityLegacyConstructor() {
-        BaseCompositeAuthenticationProvider provider = new BaseCompositeAuthenticationProvider(List.of());
-        assertNull(provider.getBaseUrlPath());
     }
 
     // NOTE: URL-pattern based canFilter tests have been removed because the CVE fix (GHSA-fqh4-5f48-9j28)
