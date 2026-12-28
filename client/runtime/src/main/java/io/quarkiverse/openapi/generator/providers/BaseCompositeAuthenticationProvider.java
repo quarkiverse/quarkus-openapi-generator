@@ -3,7 +3,6 @@ package io.quarkiverse.openapi.generator.providers;
 import static io.quarkiverse.openapi.generator.providers.AbstractAuthenticationPropagationHeadersFactory.propagationHeaderNamePrefix;
 
 import java.io.IOException;
-import java.net.URI;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -22,9 +21,6 @@ import io.quarkiverse.openapi.generator.OpenApiGeneratorConfig;
  * This class is used as the base class of generated code.
  */
 public class BaseCompositeAuthenticationProvider implements ClientRequestFilter {
-
-    static final String REST_CLIENT_URL_CONFIG_PREFIX = "quarkus.rest-client.";
-    static final String REST_CLIENT_URL_CONFIG_SUFFIX = ".url";
 
     /**
      * Request context property name for storing the operation path template.
@@ -51,13 +47,11 @@ public class BaseCompositeAuthenticationProvider implements ClientRequestFilter 
 
     private final List<AuthProvider> authProviders;
     private final String openApiSpecId;
-    private final String baseUrlPath;
     private final boolean exclusiveAuth;
 
     public BaseCompositeAuthenticationProvider(String openApiSpecId, List<AuthProvider> authProviders) {
         this.openApiSpecId = openApiSpecId;
         this.authProviders = List.copyOf(authProviders);
-        this.baseUrlPath = resolveBaseUrlPath();
         this.exclusiveAuth = resolveExclusiveAuth();
     }
 
@@ -170,19 +164,6 @@ public class BaseCompositeAuthenticationProvider implements ClientRequestFilter 
                 .anyMatch(o -> o.getPath().equals(requestPath) && o.getHttpMethod().equals(requestMethod));
     }
 
-    /**
-     * Resolves the path component of the REST client base URL configured via
-     * {@code quarkus.rest-client.<openApiSpecId>.url}.
-     * Returns null if the openApiSpecId is not set or the URL cannot be resolved.
-     */
-    boolean isExclusiveAuth() {
-        return exclusiveAuth;
-    }
-
-    String getBaseUrlPath() {
-        return baseUrlPath;
-    }
-
     private boolean resolveExclusiveAuth() {
         if (openApiSpecId == null) {
             return false;
@@ -190,31 +171,6 @@ public class BaseCompositeAuthenticationProvider implements ClientRequestFilter 
         return ConfigProvider.getConfig()
                 .getOptionalValue(EXCLUSIVE_AUTH_CONFIG_PREFIX + openApiSpecId + EXCLUSIVE_AUTH_CONFIG_SUFFIX, Boolean.class)
                 .orElse(false);
-    }
-
-    private String resolveBaseUrlPath() {
-        if (openApiSpecId == null) {
-            return null;
-        }
-        Optional<String> urlOpt = ConfigProvider.getConfig()
-                .getOptionalValue(REST_CLIENT_URL_CONFIG_PREFIX + openApiSpecId + REST_CLIENT_URL_CONFIG_SUFFIX, String.class);
-        return urlOpt.map(this::extractPathFromUrl).orElse(null);
-    }
-
-    private String extractPathFromUrl(String url) {
-        try {
-            URI uri = URI.create(url);
-            String path = uri.getPath();
-            if (path == null || path.isEmpty() || "/".equals(path)) {
-                return null;
-            }
-            if (path.endsWith("/") && path.length() > 1) {
-                path = path.substring(0, path.length() - 1);
-            }
-            return path;
-        } catch (Exception e) {
-            return null;
-        }
     }
 
     protected static String sanitizeAuthName(String schemeName) {
